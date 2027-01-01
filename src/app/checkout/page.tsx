@@ -59,6 +59,11 @@ export default function CheckoutPage() {
       .catch((err) => console.error('Failed to fetch profile', err));
   }, [session]);
 
+  // The form is long: bring the thank-you into view.
+  useEffect(() => {
+    if (order) window.scrollTo(0, 0);
+  }, [order]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
     setFormData(prev => ({ ...prev, [id]: value }));
