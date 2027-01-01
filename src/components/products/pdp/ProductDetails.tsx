@@ -46,30 +46,47 @@ export function ProductDetails({ description, features, specifications }: Produc
   // Detect whether description content actually exceeds 200px
   useEffect(() => {
     if (contentRef.current) {
-      setIsOverflowing(contentRef.current.scrollHeight > 200);
+      setIsOverflowing(contentRef.current.scrollHeight > 420);
     }
   }, [description]);
 
+  const card = "scroll-mt-32 rounded-3xl border border-border bg-paper p-5 sm:p-8";
+  const heading = "mb-4 text-xl font-bold text-primary";
+  const tabs = [
+    description && ["details", "বিবরণ"],
+    normalizedSpecs.length > 0 && ["specs", "স্পেসিফিকেশন"],
+    features?.length && ["highlights", "ভালো দিক"],
+    ["reviews", "রিভিউ"],
+  ].filter(Boolean) as string[][];
+
   return (
-    <div className="flex flex-col gap-10 w-full">
+    <div className="flex flex-col gap-6 w-full">
+      {/* Jump to a section; stays under the top bar while reading. */}
+      <nav aria-label="পণ্যের তথ্য" className="sticky top-16 z-30 -mx-4 flex gap-2 overflow-x-auto border-b border-border bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0">
+        {tabs.map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="shrink-0 rounded-full border border-border bg-paper px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary">
+            {label}
+          </a>
+        ))}
+      </nav>
       {/* Product Details / Description Section */}
       {description && (
-        <div className="flex flex-col">
-          <h3 className="text-xl font-semibold mb-4 text-foreground">Product Details</h3>
+        <div id="details" className={card}>
+          <h3 className={heading}>পণ্যের বিবরণ</h3>
           
           <div className="relative">
             <div
               ref={contentRef}
               className={cn(
-                "text-muted-foreground leading-relaxed prose prose-base max-w-none dark:prose-invert transition-all duration-300 overflow-hidden",
-                !isExpanded && isOverflowing ? "max-h-[200px]" : "max-h-none"
+                "rich text-muted-foreground transition-all duration-300 overflow-hidden",
+                !isExpanded && isOverflowing ? "max-h-[420px]" : "max-h-none"
               )}
               dangerouslySetInnerHTML={{ __html: description }}
             />
 
             {/* Bottom Gradient Fade when collapsed */}
             {!isExpanded && isOverflowing && (
-              <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background via-background/80 to-transparent pointer-events-none" />
+              <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-paper via-paper/80 to-transparent pointer-events-none" />
             )}
           </div>
 
@@ -81,7 +98,7 @@ export function ProductDetails({ description, features, specifications }: Produc
                 onClick={() => setIsExpanded(!isExpanded)}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-primary transition-all py-2 px-6 rounded-full border border-border bg-card hover:bg-muted/50 shadow-sm"
               >
-                <span>{isExpanded ? "See Less" : "See More"}</span>
+                <span>{isExpanded ? "কম দেখুন" : "আরও দেখুন"}</span>
                 <ChevronDown
                   className={cn(
                     "w-4 h-4 transition-transform duration-300",
@@ -96,8 +113,8 @@ export function ProductDetails({ description, features, specifications }: Produc
 
       {/* Specifications Section - Prominently Displayed */}
       {normalizedSpecs.length > 0 && (
-        <div className="flex flex-col pt-8 border-t border-border">
-          <h3 className="text-xl font-semibold mb-4 text-foreground">Specifications</h3>
+        <div id="specs" className={card}>
+          <h3 className={heading}>স্পেসিফিকেশন</h3>
           <div className="rounded-xl border border-border overflow-hidden bg-card shadow-xs">
             <table className="w-full text-sm text-left">
               <tbody className="divide-y divide-border">
@@ -119,8 +136,8 @@ export function ProductDetails({ description, features, specifications }: Produc
 
       {/* Features Section */}
       {features && features.length > 0 && (
-        <div className="flex flex-col pt-8 border-t border-border">
-          <h3 className="text-xl font-semibold mb-4 text-foreground">Why you&apos;ll love it</h3>
+        <div id="highlights" className={card}>
+          <h3 className={heading}>ভালো দিক</h3>
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {features.map((feature, idx) => (
               <li key={idx} className="flex items-start gap-3 p-4 rounded-xl border border-border/60 bg-muted/20">

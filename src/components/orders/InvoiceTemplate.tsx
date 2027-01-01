@@ -1,5 +1,7 @@
 "use client";
 
+import { BRAND } from "@/lib/brand";
+import { buyerName } from "@/lib/buyer";
 import React from "react";
 import { Printer, ArrowLeft, CheckCircle2, Phone, Mail, Globe, MapPin, FileCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -36,9 +38,7 @@ export function InvoiceTemplate({
       })
     : "";
 
-  const customerName = order.user?.firstName
-    ? `${order.user.firstName} ${order.user.lastName || ""}`.trim()
-    : "Valued Customer";
+  const customerName = buyerName(order);
 
   const subtotal =
     order.items?.reduce(
@@ -149,41 +149,21 @@ export function InvoiceTemplate({
             <div>
               {/* Brand Logo & Tagline */}
               <div className="flex items-center gap-2 mb-1.5">
-                <svg
-                  width="135"
-                  height="36"
-                  viewBox="0 0 140 36"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="text-slate-950"
-                >
-                  <rect x="1.5" y="1.5" width="132" height="33" stroke="currentColor" strokeWidth="2.5" />
-                  <text
-                    x="50%"
-                    y="54%"
-                    dominantBaseline="middle"
-                    textAnchor="middle"
-                    fill="currentColor"
-                    fontFamily="sans-serif"
-                    fontWeight="700"
-                    style={{ letterSpacing: "0.25em", fontSize: "18px" }}
-                  >
-                    NIVORΛ
-                  </text>
-                </svg>
+                <div className="flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/logo.jpg" alt="" width={56} height={56} className="rounded-full" />
+                  <span className="text-2xl font-bold text-slate-900">{BRAND.name}</span>
+                </div>
               </div>
               <p className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-                Better Things, Better Everyday.
+                {BRAND.tagline}
               </p>
               <div className="mt-2.5 text-xs text-slate-600 space-y-1">
                 <p className="flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" /> Dhaka, Bangladesh
                 </p>
                 <p className="flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" /> www.nivora.com
-                </p>
-                <p className="flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" /> support@nivora.com
+                  <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {BRAND.phone} (কল/হোয়াটসঅ্যাপ)
                 </p>
               </div>
             </div>
@@ -271,7 +251,7 @@ export function InvoiceTemplate({
               <p className="font-bold text-base text-slate-950">{customerName}</p>
               <div className="mt-1 text-slate-600 leading-relaxed space-y-0.5">
                 <p>{order.address}</p>
-                <p>{order.city}{order.zip ? `, ${order.zip}` : ""}</p>
+                <p>{[order.city, order.zip].filter(Boolean).join(", ")}</p>
                 {order.landmark && <p className="text-slate-500">Landmark: {order.landmark}</p>}
                 <p className="pt-1 font-medium text-slate-900 flex items-center gap-1.5">
                   <Phone className="w-3.5 h-3.5 text-slate-400" /> {order.phoneNumber}
@@ -372,7 +352,7 @@ export function InvoiceTemplate({
               </p>
               <ul className="list-disc pl-4 space-y-0.5 text-slate-600 leading-relaxed text-[11px]">
                 <li>Please inspect the package contents in front of the delivery agent.</li>
-                <li>For any discrepancy or product issues, contact NIVORA support within 7 days.</li>
+                <li>For any discrepancy or product issues, contact Nityayon ({BRAND.phone}) within 7 days.</li>
                 <li>Retain this official invoice for warranty claims and order verification.</li>
               </ul>
             </div>
@@ -400,7 +380,7 @@ export function InvoiceTemplate({
         {/* Footer & Signature (at bottom of A4) */}
         <div className="pt-8 border-t border-slate-200 mt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500 page-break-avoid">
           <p className="italic text-[11px]">
-            Thank you for shopping with NIVORA — Better Things, Better Everyday.
+            {BRAND.name} — {BRAND.tagline}
           </p>
           <div className="text-center sm:text-right">
             <div className="w-40 border-b border-slate-400 mb-1" />

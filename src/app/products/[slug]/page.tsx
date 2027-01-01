@@ -34,8 +34,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const siteUrl = getSiteUrl();
   const canonicalUrl = `${siteUrl}/products/${product.slug}`;
-  const seoTitle = `${product.name} | Buy Online in Bangladesh | NIVORA`;
-  const seoDescription = `Buy ${product.name} online in Bangladesh from NIVORA. Check price, features and availability with fast nationwide delivery and trusted service.`;
+  const seoTitle = `${product.name} | Buy Online in Bangladesh | নিত্যায়ন`;
+  const seoDescription = `Buy ${product.name} online in Bangladesh from নিত্যায়ন. Check price, features and availability with fast nationwide delivery and trusted service.`;
   const keywords = [
     `${product.name} Bangladesh`,
     `buy ${product.name} Bangladesh`,
@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: canonicalUrl,
       title: seoTitle,
       description: seoDescription,
-      siteName: "NIVORA",
+      siteName: "নিত্যায়ন",
       images,
     },
     twitter: {
@@ -118,10 +118,10 @@ export default async function ProductPage({ params }: PageProps) {
     "@id": `${siteUrl}/products/${product.slug}#product`,
     name: product.name,
     image: product.imageUrl ? [product.imageUrl] : [],
-    description: product.description || `Buy ${product.name} online in Bangladesh from NIVORA.`,
+    description: product.description || `Buy ${product.name} online in Bangladesh from নিত্যায়ন.`,
     brand: {
       "@type": "Brand",
-      name: product.brand || "NIVORA",
+      name: product.brand || "নিত্যায়ন",
     },
     offers: {
       "@type": "Offer",
@@ -200,7 +200,7 @@ export default async function ProductPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
       />
-      <Container className="pt-24 lg:pt-32 max-w-none w-[85%] xl:w-[65%]">
+      <Container className="pt-20 lg:pt-28 max-w-6xl">
         <Breadcrumb items={breadcrumbItems} />
 
         <ProductInteractiveArea product={product} />
@@ -219,7 +219,7 @@ export default async function ProductPage({ params }: PageProps) {
         {/* Related Products Section */}
         {relatedProducts.length > 0 && (
           <div className="py-16 border-t border-border">
-            <h2 className="text-2xl font-bold mb-8">You May Also Like</h2>
+            <h2 className="text-2xl font-bold mb-8">আরও দেখতে পারেন</h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               {relatedProducts.map((relatedProduct) => (
                 <ProductCard key={relatedProduct.id} product={relatedProduct} />

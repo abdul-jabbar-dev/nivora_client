@@ -30,16 +30,16 @@ export function SpecialOffers() {
   }
 
   return (
-    <section className="py-24 bg-red-50/50 overflow-hidden">
+    <section className="py-24 bg-red-50/50 dark:bg-red-950/20 overflow-hidden">
       <Container>
         <div className="flex items-end justify-between mb-12">
           <div>
             <div className="flex items-center gap-2 mb-2 text-red-600">
               <Tag className="w-5 h-5" />
-              <span className="font-bold text-sm tracking-widest uppercase">Limited Time</span>
+              <span className="font-bold text-sm tracking-widest uppercase">সীমিত সময়</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-              Special Offers
+              বিশেষ অফার
             </h2>
           </div>
 
@@ -57,7 +57,7 @@ export function SpecialOffers() {
           <div className="flex gap-6 overflow-x-hidden">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="min-w-[280px] md:min-w-[320px] flex-shrink-0 animate-pulse">
-                <div className="aspect-[4/5] bg-muted rounded-lg mb-4" />
+                <div className="aspect-square bg-muted rounded-lg mb-4" />
                 <div className="h-4 bg-muted rounded w-1/3 mb-2" />
                 <div className="h-5 bg-muted rounded w-3/4" />
               </div>

@@ -12,6 +12,7 @@ export interface Product {
   isTrending?: boolean;
   slug: string;
   images: string[];
+  videoUrl?: string | null;
   variants?: ProductVariant[];
   stock: number;
   features?: string[];

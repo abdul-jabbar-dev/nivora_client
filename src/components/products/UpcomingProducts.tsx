@@ -39,7 +39,7 @@ export function UpcomingProducts() {
               <span className="font-bold text-sm tracking-widest uppercase">Dropping Soon</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-              Upcoming Releases
+              শিগগিরই আসছে
             </h2>
           </div>
           

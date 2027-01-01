@@ -1,15 +1,15 @@
 import { Hero } from "@/components/hero/Hero";
-import { ShopByCategory } from "@/components/categories/ShopByCategory";
-import { TrendingProducts } from "@/components/products/TrendingProducts";
-import { EditorialShowcase } from "@/components/marketing/EditorialShowcase";
-// import { DealsBanner } from "@/components/marketing/DealsBanner";
-import { NewArrivals } from "@/components/products/NewArrivals";
+import { Collection } from "@/components/products/Collection";
 import { SpecialOffers } from "@/components/products/SpecialOffers";
 import { UpcomingProducts } from "@/components/products/UpcomingProducts";
 
 import { Newsletter } from "@/components/marketing/Newsletter";
 import { RequestProductBanner } from "@/components/marketing/RequestProductBanner";
+import { HowToOrder } from "@/components/marketing/HowToOrder";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { BRAND } from "@/lib/brand";
+import { CategoryTiles } from "@/components/categories/CategoryTiles";
+import { ContactBanner, PromiseStrip } from "@/components/marketing/WhyUs";
 
 export default function Home() {
   const siteUrl = getSiteUrl();
@@ -21,8 +21,8 @@ export default function Home() {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
         url: siteUrl,
-        name: "NIVORA",
-        description: "Better Things, Better Everyday. Online Shopping in Bangladesh.",
+        name: BRAND.name,
+        description: BRAND.description,
         potentialAction: {
           "@type": "SearchAction",
           target: {
@@ -35,12 +35,11 @@ export default function Home() {
       {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
-        name: "NIVORA",
-        legalName: "NIVORA",
+        name: BRAND.name,
+        alternateName: BRAND.nameEn,
         url: siteUrl,
-        logo: `${siteUrl}/icon.svg`,
-        description:
-          "Multi-product online store in Bangladesh offering electronics, gadgets, accessories, and unique everyday essentials.",
+        logo: `${siteUrl}/logo.jpg`,
+        description: BRAND.description,
         address: {
           "@type": "PostalAddress",
           addressCountry: "BD",
@@ -48,7 +47,7 @@ export default function Home() {
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "customer support",
-          email: "support@nivora.com",
+          telephone: BRAND.phoneIntl,
           areaServed: "BD",
           availableLanguage: ["English", "Bengali"],
         },
@@ -63,39 +62,14 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <Hero />
-      <NewArrivals />
-      <UpcomingProducts />
-
-      {/* Value Proposition Strip */}
-      <section className="border-y border-border bg-muted/30 py-8">
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-sm font-medium">
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-2xl">🚚</span>
-              Free & Fast Delivery
-            </div>
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-2xl">🔒</span>
-              Secure Checkout
-            </div>
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-2xl">✅</span>
-              Checked & Verified
-            </div>
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-2xl">💬</span>
-              Dedicated Support
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <ShopByCategory />
-      <TrendingProducts />
+      <PromiseStrip />
+      <CategoryTiles />
       <SpecialOffers />
-      <EditorialShowcase />
-      {/* <DealsBanner /> */}
+      <Collection />
+      <UpcomingProducts />
+      <HowToOrder />
       <RequestProductBanner />
+      <ContactBanner />
 
       <Newsletter />
     </div>

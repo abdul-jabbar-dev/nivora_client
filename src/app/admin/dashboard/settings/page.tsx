@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/Button";
 import { toast } from "sonner";
 import { ENV } from "@/lib/env";
-import { updateSiteSettings } from "../actions";
+import { updateSiteSettings } from "@/lib/adminActions";
 import { WhatsappApiCard } from "./WhatsappApiCard";
 
 interface SiteSettings {

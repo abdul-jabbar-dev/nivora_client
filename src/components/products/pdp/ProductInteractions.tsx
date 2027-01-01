@@ -110,7 +110,7 @@ export function ProductInteractions({ product, className, compact = false }: Pro
   const getHelpText = () => {
     if (isLoading) return "";
     if (hasVoted) return "Feedback submitted (1 vote per product).";
-    if (!isLoggedIn) return "Sign in to vote after order delivery.";
+    if (!isLoggedIn) return "পণ্য হাতে পাওয়ার পর লগইন করে মতামত দিন।";
     if (!isDelivered) return "Vote available only after order is delivered.";
     return "Verified order: Vote once on this product.";
   };

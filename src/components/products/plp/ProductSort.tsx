@@ -29,17 +29,17 @@ export function ProductSort() {
 
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor="sort" className="text-sm font-medium text-muted-foreground">Sort by:</label>
+      <label htmlFor="sort" className="text-sm font-medium text-muted-foreground">সাজান:</label>
       <select
         id="sort"
         value={currentSort}
         onChange={handleSortChange}
         className="text-sm border-0 bg-transparent font-medium focus:ring-0 cursor-pointer"
       >
-        <option value="featured">Featured</option>
-        <option value="newest">Newest Arrivals</option>
-        <option value="price-low">Price: Low to High</option>
-        <option value="price-high">Price: High to Low</option>
+        <option value="featured">বাছাই করা</option>
+        <option value="newest">নতুন আগে</option>
+        <option value="price-low">দাম: কম থেকে বেশি</option>
+        <option value="price-high">দাম: বেশি থেকে কম</option>
       </select>
     </div>
   );

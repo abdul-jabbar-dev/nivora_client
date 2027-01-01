@@ -1,7 +1,8 @@
 "use client";
 
+import { buyerName } from "@/lib/buyer";
 import React, { useEffect, useState } from "react";
-import { getAdminOrderById, updateOrderStatus, deleteAdminOrder } from "@/services/adminOrderService";
+import { getAdminOrderById, updateOrderStatus, deleteAdminOrder } from "@/lib/adminActions";
 import { Loader2, ArrowLeft, Package, Truck, CheckCircle2, Clock, Printer, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -82,8 +83,8 @@ export default function AdminOrderDetailsPage() {
       await updateOrderStatus(order.id, selectedStatus, statusNote);
       await fetchOrder(); // Refresh order data
       setShowStatusModal(false);
-    } catch (err) {
-      alert("Failed to update status");
+    } catch (err: any) {
+      alert(err.message || "Failed to update status");
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -119,7 +120,7 @@ export default function AdminOrderDetailsPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2">Order {order.id.slice(0, 8).toUpperCase()}</h1>
           <p className="text-muted-foreground">
-            Placed by {order.user.firstName} {order.user.lastName} ({order.user.email}) on {new Date(order.createdAt).toLocaleDateString()}
+            Placed by {buyerName(order)} ({order.user?.email || order.phoneNumber}) on {new Date(order.createdAt).toLocaleDateString()}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -194,7 +195,7 @@ export default function AdminOrderDetailsPage() {
                     <p className="font-medium text-sm truncate hover:underline underline-offset-4">
                       <Link href={`/products/${item.product.slug || item.product.id}`}>{item.product.name}</Link>
                     </p>
-                    <p className="text-xs text-muted-foreground mt-1">Qty: {item.quantity} × ৳{item.price.toFixed(2)}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{item.variant && <span>{item.variant} · </span>}Qty: {item.quantity} × ৳{item.price.toFixed(2)}</p>
                   </div>
                   <div className="font-medium">
                     ৳{(item.price * item.quantity).toFixed(2)}
@@ -217,9 +218,10 @@ export default function AdminOrderDetailsPage() {
           <div className="bg-background rounded-xl border border-border p-6 shadow-sm">
             <h3 className="font-semibold text-lg mb-4 text-muted-foreground uppercase text-xs tracking-wider">Shipping Details</h3>
             <div className="space-y-2 text-sm">
-              <p className="font-medium text-foreground">{order.user.firstName} {order.user.lastName}</p>
+              <p className="font-medium text-foreground">{buyerName(order)}</p>
               <p>{order.address}</p>
-              <p>{order.city}, {order.zip}</p>
+              <p>{[order.city, order.zip].filter(Boolean).join(", ")}</p>
+              <p><strong>Area:</strong> {order.shippingMethod === "sameday" ? "Inside Dhaka" : "Outside Dhaka"}</p>
               <p className="pt-2"><strong>Phone:</strong> {order.phoneNumber}</p>
               {order.landmark && <p><strong>Landmark:</strong> {order.landmark}</p>}
             </div>

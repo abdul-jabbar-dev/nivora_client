@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { deleteProduct } from "../../actions";
+import { deleteProduct } from "@/lib/adminActions";
 
 interface DeleteProductButtonProps {
   productId: string;

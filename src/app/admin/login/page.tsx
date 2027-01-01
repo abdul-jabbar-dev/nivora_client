@@ -3,7 +3,6 @@
 import { useActionState, useEffect } from "react";
 import { loginAdmin } from "../actions";
 import { Button } from "@/components/ui/Button";
-import { ENV } from "@/lib/env";
 
 const initialState = {
   error: null as string | null,
@@ -34,9 +33,8 @@ export default function AdminLoginPage() {
               name="email"
               type="email"
               required
-              defaultValue={ENV.ADMIN_EMAIL}
               className="flex h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              placeholder={ENV.ADMIN_EMAIL || "admin@example.com"}
+              placeholder="admin@example.com"
             />
           </div>
           <div className="space-y-2">

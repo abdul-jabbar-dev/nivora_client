@@ -20,15 +20,15 @@ export function BottomNav() {
   }, []);
 
   const navItems = [
-    { icon: Home, label: "Home", href: "/" },
-    { icon: Compass, label: "Shop", href: "/shop" },
+    { icon: Home, label: "হোম", href: "/" },
+    { icon: Compass, label: "দোকান", href: "/shop" },
     { 
       icon: ShoppingBag, 
-      label: "Cart", 
+      label: "কার্ট", 
       onClick: openCart,
       badge: isMounted ? getCartCount() : 0 
     },
-    { icon: User, label: user ? "Profile" : "Sign In", href: user ? "/profile" : "/login" },
+    { icon: User, label: user ? "প্রোফাইল" : "লগইন", href: user ? "/profile" : "/login" },
   ];
 
   if (!isMounted) return null;

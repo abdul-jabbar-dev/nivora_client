@@ -51,12 +51,12 @@ function FilterBody({
       {/* Search Input with Clear Action */}
       <div>
         <h3 className="font-semibold mb-3 text-xs tracking-wider uppercase text-muted-foreground">
-          Search Products
+          পণ্য খুঁজুন
         </h3>
         <form onSubmit={handleSearch} className="relative flex items-center">
           <input
             type="text"
-            placeholder="Filter by keyword..."
+            placeholder="নাম লিখুন..."
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="w-full h-10 pl-3.5 pr-16 text-sm bg-muted/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground placeholder:text-muted-foreground transition-all"
@@ -86,12 +86,12 @@ function FilterBody({
       {/* Price Range */}
       <div>
         <h3 className="font-semibold mb-3 text-xs tracking-wider uppercase text-muted-foreground">
-          Price Range (৳)
+          দামের সীমা (৳)
         </h3>
         <div className="flex items-center gap-2">
           <input
             type="number"
-            placeholder="Min"
+            placeholder="সর্বনিম্ন"
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
             className="w-full h-9 px-3 text-sm bg-muted/50 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground"
@@ -99,21 +99,21 @@ function FilterBody({
           <span className="text-muted-foreground font-medium">-</span>
           <input
             type="number"
-            placeholder="Max"
+            placeholder="সর্বোচ্চ"
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
             className="w-full h-9 px-3 text-sm bg-muted/50 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground"
           />
         </div>
         <Button onClick={applyPriceFilter} variant="outline" size="sm" className="w-full mt-3 h-8 shadow-xs">
-          Apply Price
+          দাম দিয়ে দেখুন
         </Button>
       </div>
 
       {/* Rating */}
       <div>
         <h3 className="font-semibold mb-3 text-xs tracking-wider uppercase text-muted-foreground">
-          Customer Rating
+          ক্রেতার রেটিং
         </h3>
         <div className="flex flex-col gap-2.5">
           {[4, 3, 2, 1].map((rating) => (
@@ -145,7 +145,7 @@ function FilterBody({
                     />
                   ))}
                 </div>
-                <span>&amp; Up</span>
+                <span>ও তার বেশি</span>
               </div>
               {initialMinRating === rating.toString() && (
                 <span className="text-xs text-primary font-bold">✓</span>
@@ -158,7 +158,7 @@ function FilterBody({
               onClick={() => handleFilterChange("minRating", "")}
               className="text-left text-xs text-muted-foreground hover:text-foreground mt-1 underline underline-offset-2"
             >
-              Reset Rating Filter
+              রেটিং ফিল্টার মুছুন
             </button>
           )}
         </div>
@@ -266,7 +266,7 @@ export function ProductFilters({
       <div className="lg:hidden mb-6 flex items-center justify-between gap-3 bg-muted/40 p-3 rounded-xl border border-border">
         <Button variant="outline" size="sm" onClick={() => setIsOpen(true)} className="gap-2 bg-background font-medium shadow-xs">
           <SlidersHorizontal className="w-4 h-4" />
-          Filters
+          ফিল্টার
         </Button>
         <ProductSort />
       </div>
@@ -285,7 +285,7 @@ export function ProductFilters({
           />
           <div className="relative flex w-full max-w-xs flex-col overflow-y-auto bg-background p-6 shadow-xl animate-in slide-in-from-left">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-bold">Filters</h2>
+              <h2 className="text-lg font-bold">ফিল্টার</h2>
               <button 
                 onClick={() => setIsOpen(false)} 
                 aria-label="Close filters"
@@ -300,7 +300,7 @@ export function ProductFilters({
             </div>
             <div className="mt-8 pt-4 border-t border-border sticky bottom-0 bg-background pb-safe">
               <Button onClick={() => setIsOpen(false)} className="w-full">
-                Apply Filters
+                দেখুন
               </Button>
             </div>
           </div>

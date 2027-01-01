@@ -6,6 +6,7 @@ import { FileText, Clock, CheckCircle2, AlertCircle, XCircle } from "lucide-reac
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { requestService } from "@/services/requestService";
+import { useAuthStore } from "@/store/useAuthStore";
 
 const StatusBadge = ({ status }: { status: string }) => {
   const normalizedStatus = status?.toUpperCase() || 'PENDING';
@@ -30,9 +31,13 @@ export default function MyRequestsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const { user, isLoading: isChecking } = useAuthStore();
+
   useEffect(() => {
-    fetchRequests();
-  }, []);
+    if (isChecking) return;
+    if (user) fetchRequests();
+    else setIsLoading(false);
+  }, [user, isChecking]);
 
   const fetchRequests = async () => {
     try {
@@ -66,6 +71,11 @@ export default function MyRequestsPage() {
             {isLoading ? (
               <div className="flex justify-center p-12">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              </div>
+            ) : !user ? (
+              <div className="bg-background border border-border p-8 rounded-xl text-center">
+                <p className="mb-6">আপনার অনুরোধ দেখতে লগইন করুন।</p>
+                <Link href="/login"><Button>লগইন</Button></Link>
               </div>
             ) : error ? (
               <div className="bg-destructive/10 text-destructive p-4 rounded-xl border border-destructive/20 text-sm">

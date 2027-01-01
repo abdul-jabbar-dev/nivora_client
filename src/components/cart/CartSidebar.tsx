@@ -48,7 +48,7 @@ export function CartSidebar() {
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-border pt-safe">
           <h2 className="text-xl font-bold flex items-center gap-2">
             <ShoppingBag className="w-5 h-5" />
-            Your Cart
+            আপনার কার্ট
           </h2>
           <button 
             onClick={closeCart}
@@ -67,10 +67,10 @@ export function CartSidebar() {
                 <ShoppingBag className="w-10 h-10" />
               </div>
               <div>
-                <p className="text-lg font-medium mb-2">Your cart is empty</p>
-                <p className="text-muted-foreground">Looks like you haven't added anything yet.</p>
+                <p className="text-lg font-medium mb-2">আপনার কার্ট খালি</p>
+                <p className="text-muted-foreground">এখনো কোনো পণ্য যোগ করেননি।</p>
               </div>
-              <Button onClick={closeCart} className="w-full">Continue Shopping</Button>
+              <Button onClick={closeCart} className="w-full">পণ্য দেখুন</Button>
             </div>
           ) : (
             items.map((item) => (
@@ -96,8 +96,7 @@ export function CartSidebar() {
                       </Link>
                       {item.variant && (
                         <p className="text-sm text-muted-foreground mt-0.5">
-                          {item.variant.type === 'color' ? 'Color: ' : 'Size: '}
-                          {item.variant.options?.[0]?.name || item.variant.type}
+                          {item.variant}
                         </p>
                       )}
                     </div>
@@ -126,8 +125,8 @@ export function CartSidebar() {
                         {item.quantity}
                       </span>
                       <button 
-                        onClick={() => updateQuantity(item.id, Math.min((item.variant ? (item.variant as any).inventory || (item.variant as any).stock || 0 : item.product.stock || 0), item.quantity + 1))}
-                        disabled={item.quantity >= (item.variant ? (item.variant as any).inventory || (item.variant as any).stock || 0 : item.product.stock || 0)}
+                        onClick={() => updateQuantity(item.id, Math.min((item.product.stock || 0), item.quantity + 1))}
+                        disabled={item.quantity >= (item.product.stock || 0)}
                         aria-label="Increase quantity"
                         className="flex-1 h-full flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-50"
                       >
@@ -146,15 +145,15 @@ export function CartSidebar() {
         {items.length > 0 && (
           <div className="p-4 sm:p-6 border-t border-border bg-muted/20 pb-safe">
             <div className="flex items-center justify-between mb-4">
-              <span className="font-medium">Subtotal</span>
+              <span className="font-medium">সাবটোটাল</span>
               <span className="text-xl font-bold">৳{getCartTotal().toFixed(2)}</span>
             </div>
             <p className="text-sm text-muted-foreground mb-6">
-              Shipping calculated at checkout.
+              ডেলিভারি চার্জ: ঢাকার ভিতরে ৳৭০, বাইরে ৳১২০।
             </p>
             <Link href="/checkout" onClick={closeCart} className="w-full">
               <Button size="lg" className="w-full text-base h-14">
-                Checkout
+                অর্ডার কনফার্ম করুন
               </Button>
             </Link>
           </div>

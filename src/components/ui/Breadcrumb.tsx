@@ -10,7 +10,7 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
   return (
     <nav aria-label="Breadcrumb" className="flex items-center text-sm text-muted-foreground whitespace-nowrap overflow-x-auto pb-2 -mb-2">
       <Link href="/" className="hover:text-foreground transition-colors shrink-0">
-        Home
+        হোম
       </Link>
       {items.map((item, index) => (
         <div key={`${item.label}-${index}`} className="flex items-center shrink-0">

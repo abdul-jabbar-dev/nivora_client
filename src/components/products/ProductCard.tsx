@@ -8,6 +8,7 @@ import { Product } from "@/types/product";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { useCartStore } from "@/store/useCartStore";
+import { variantLabel } from "@/lib/variants";
 import { useWatchlistStore } from "@/store/useWatchlistStore";
 import { useState, useEffect } from "react";
 
@@ -47,7 +48,7 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
  
   return (
     <div className={cn("group flex flex-col gap-2.5 items-start w-full", className)}>
-      <div className="relative overflow-hidden rounded-xl bg-muted w-full aspect-[4/5]">
+      <div className="relative overflow-hidden rounded-xl bg-muted w-full aspect-square">
         <Link href={`/products/${product.slug || product.id}`} className="block relative w-full h-full">
           <Image
             src={product.imageUrl}
@@ -66,7 +67,7 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
             )}
             {product.isNew && product.status !== "upcoming" && (
               <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] sm:text-xs font-semibold text-primary-foreground shadow-xs">
-                New
+                নতুন
               </span>
             )}
             {discount > 0 && !hideDiscountInfo && (
@@ -98,11 +99,11 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
             </Button>
           ) : (
             <Button 
-              onClick={() => addItem(product, product.variants?.[0] || undefined)}
+              onClick={() => addItem(product, variantLabel(product.variants))}
               className="w-full h-9 bg-background/95 text-foreground backdrop-blur hover:bg-foreground hover:text-background rounded-full transition-colors text-xs font-medium shadow-md"
             >
               <ShoppingBag className="h-3.5 w-3.5 mr-1.5" />
-              Add to Cart
+              কার্টে যোগ করুন
             </Button>
           )}
         </div>
@@ -113,7 +114,7 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
           <span className="truncate max-w-[90px] sm:max-w-[120px]">
             {typeof product.category === 'object' ? (product.category as any)?.name : product.category}
           </span>
-          <StarRating rating={product.rating} size="xs" showNumber count={product.reviewCount} />
+          {product.reviewCount > 0 && <StarRating rating={product.rating} size="xs" showNumber count={product.reviewCount} />}
         </div>
         <Link href={`/products/${product.slug || product.id}`} className="font-medium text-sm hover:underline underline-offset-4 line-clamp-2 min-h-[2.5rem]">
           {product.name}
@@ -121,11 +122,11 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
         <div className="flex items-center justify-between w-full mt-0.5">
           <div className="flex items-baseline gap-1.5 flex-wrap">
             <span className="font-bold text-sm sm:text-base text-foreground font-mono">
-              ৳{currentPrice.toFixed(2)}
+              ৳{currentPrice}
             </span>
             {oldPrice && oldPrice > currentPrice && (
               <span className="text-xs text-muted-foreground line-through font-mono">
-                ৳{oldPrice.toFixed(2)}
+                ৳{oldPrice}
               </span>
             )}
           </div>
@@ -133,12 +134,12 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
             <Button
               size="sm"
               variant="outline"
-              onClick={() => addItem(product, product.variants?.[0] || undefined)}
+              onClick={() => addItem(product, variantLabel(product.variants))}
               className="sm:hidden h-7 px-2 rounded-full text-xs gap-1 border-border shadow-xs"
               title="Add to cart"
             >
               <ShoppingBag className="w-3 h-3" />
-              <span>Add</span>
+              <span>কার্টে</span>
             </Button>
           )}
         </div>

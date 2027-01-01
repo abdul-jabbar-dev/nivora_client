@@ -5,13 +5,14 @@ import { ProductCard } from "@/components/products/ProductCard";
 import { ProductFilters } from "@/components/products/plp/ProductFilters";
 import { ProductSort } from "@/components/products/plp/ProductSort";
 import { Pagination } from "@/components/ui/Pagination";
-import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { ListingHero } from "@/components/products/plp/ListingHero";
 import { Button } from "@/components/ui/Button";
 import { Category } from "@/types/product";
 import { Search, X } from "lucide-react";
 import Link from "next/link";
 
 import { getSiteUrl } from "@/lib/siteUrl";
+import { decodeSlug } from "@/lib/slug";
 
 interface PageProps {
   params: Promise<{
@@ -31,33 +32,33 @@ function getCategorySeo(slug: string, name: string) {
   const lower = slug.toLowerCase();
   if (lower === "electronics") {
     return {
-      title: "Electronics Online in Bangladesh | NIVORA",
+      title: "Electronics Online in Bangladesh | নিত্যায়ন",
       description:
-        "Shop electronics online in Bangladesh at NIVORA. Discover useful and affordable electronics with fast nationwide delivery and trusted service.",
+        "Shop electronics online in Bangladesh at নিত্যায়ন. Discover useful and affordable electronics with fast nationwide delivery and trusted service.",
     };
   }
   if (lower === "gadgets") {
     return {
-      title: "Gadgets Online in Bangladesh | NIVORA",
+      title: "Gadgets Online in Bangladesh | নিত্যায়ন",
       description:
-        "Discover unique and useful gadgets online in Bangladesh at NIVORA. Shop affordable gadgets with fast nationwide delivery and trusted service.",
+        "Discover unique and useful gadgets online in Bangladesh at নিত্যায়ন. Shop affordable gadgets with fast nationwide delivery and trusted service.",
     };
   }
   if (lower === "accessories") {
     return {
-      title: "Accessories Online in Bangladesh | NIVORA",
+      title: "Accessories Online in Bangladesh | নিত্যায়ন",
       description:
-        "Shop accessories online in Bangladesh at NIVORA. Find useful, affordable and unique accessories with fast nationwide delivery.",
+        "Shop accessories online in Bangladesh at নিত্যায়ন. Find useful, affordable and unique accessories with fast nationwide delivery.",
     };
   }
   return {
-    title: `${name} Online in Bangladesh | NIVORA`,
-    description: `Shop ${name} online in Bangladesh at NIVORA. Discover affordable products with fast nationwide delivery and trusted service.`,
+    title: `${name} Online in Bangladesh | নিত্যায়ন`,
+    description: `Shop ${name} online in Bangladesh at নিত্যায়ন. Discover affordable products with fast nationwide delivery and trusted service.`,
   };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = decodeSlug((await params).slug);
   let categories: Category[] = [];
   try {
     categories = await getCategories();
@@ -89,7 +90,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: canonicalUrl,
       title: seo.title,
       description: seo.description,
-      siteName: "NIVORA",
+      siteName: "নিত্যায়ন",
       images,
     },
     twitter: {
@@ -102,11 +103,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function CategoryPage({ params, searchParams }: PageProps) {
-  const { slug } = await params;
+  const slug = decodeSlug((await params).slug);
   const { sort, page: pageStr, q, minPrice, maxPrice, minRating } = await searchParams;
 
   const page = pageStr ? parseInt(pageStr, 10) : 1;
-  const limit = 8;
+  const limit = 12;
 
   const [{ products, total, totalPages }, categories] = await Promise.all([
     getProducts({
@@ -128,7 +129,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   const siteUrl = getSiteUrl();
 
   const breadcrumbItems = [
-    { label: "Shop", href: "/shop" },
+    { label: "সব পণ্য", href: "/shop" },
     { label: categoryTitle },
   ];
 
@@ -175,17 +176,14 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
       />
-      <div className="bg-muted/30 border-b border-border">
-        <Container className="pt-32 pb-12 md:pt-40 md:pb-16">
-          <Breadcrumb items={breadcrumbItems} />
-          <h1 className="text-4xl md:text-5xl font-bold mt-6 tracking-tight">
-            {categoryTitle}
-          </h1>
-          <p className="text-muted-foreground mt-4 max-w-xl text-lg">
-            {seo.description}
-          </p>
-        </Container>
-      </div>
+      <ListingHero
+        title={categoryTitle}
+        text={`${total}টি পণ্য — ক্যাশ অন ডেলিভারিতে, সারা বাংলাদেশে।`}
+        image={currentCategory?.imageUrl || products[0]?.imageUrl}
+        breadcrumb={breadcrumbItems}
+        categories={categories}
+        active={slug}
+      />
 
       <Container className="py-12 flex flex-col lg:flex-row gap-12">
         {/* Filters Sidebar */}
@@ -204,7 +202,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
           {q && (
             <div className="flex items-center gap-2 mb-6 flex-wrap">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
-                <span>Search: &ldquo;{q}&rdquo; in {categoryTitle}</span>
+                <span>খোঁজ: &ldquo;{q}&rdquo;</span>
                 <Link
                   href={`/category/${slug}`}
                   className="hover:opacity-75"
@@ -217,21 +215,21 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
                 href={`/category/${slug}`}
                 className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-4"
               >
-                Clear search
+                খোঁজ মুছুন
               </Link>
             </div>
           )}
 
           <div className="flex items-center justify-between mb-8 hidden lg:flex">
             <span className="text-muted-foreground font-medium">
-              Showing {products.length > 0 ? (page - 1) * limit + 1 : 0} - {Math.min(page * limit, total)} of {total} products
+              {total}টির মধ্যে {products.length > 0 ? (page - 1) * limit + 1 : 0}–{Math.min(page * limit, total)} দেখানো হচ্ছে
             </span>
             <ProductSort />
           </div>
 
           {products.length > 0 ? (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 lg:gap-8">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
                 {products.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -243,29 +241,27 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
               <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4 text-muted-foreground">
                 <Search className="w-6 h-6" />
               </div>
-              <h3 className="text-2xl font-bold mb-2">No products found</h3>
+              <h3 className="text-2xl font-bold mb-2">কোনো পণ্য পাওয়া যায়নি</h3>
               <p className="text-muted-foreground mb-6 max-w-md text-sm">
-                {q
-                  ? `We couldn't find any products in ${categoryTitle} matching "${q}". Try checking for typos or searching all categories.`
-                  : `There are currently no products in ${categoryTitle}. Try adjusting your filters or browsing all products.`}
+                {q ? `“${q}” নামে কিছু পাওয়া যায়নি। বানান দেখুন বা অন্য শব্দে খুঁজুন।` : "ফিল্টার বা ক্যাটাগরি বদলে দেখুন।"}
               </p>
               {q ? (
                 <div className="flex gap-3">
                   <Link href={`/category/${slug}`}>
                     <Button variant="outline" size="sm">
-                      Clear Search in {categoryTitle}
+                      খোঁজ মুছুন
                     </Button>
                   </Link>
                   <Link href={`/shop?q=${encodeURIComponent(q)}`}>
                     <Button size="sm">
-                      Search in All Categories
+                      সব ক্যাটাগরিতে খুঁজুন
                     </Button>
                   </Link>
                 </div>
               ) : (
                 <Link href="/shop">
                   <Button variant="outline" size="sm">
-                    Browse All Products
+                    সব পণ্য দেখুন
                   </Button>
                 </Link>
               )}

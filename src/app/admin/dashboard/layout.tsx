@@ -1,7 +1,7 @@
 "use client";
 
 import { Container } from "@/components/ui/Container";
-import { LogOut, LayoutDashboard, Users, ShoppingCart, Settings, Package, Tag, FileText, Presentation, Star } from "lucide-react";
+import { LogOut, LayoutDashboard, Users, ShoppingCart, Settings, Package, Tag, FileText, Presentation, Star, Mail } from "lucide-react";
 import { logoutAdmin } from "../actions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,6 +19,7 @@ export default function AdminDashboardLayout({ children }: { children: React.Rea
     { name: "Customers", href: "/admin/dashboard/customers", icon: Users },
     { name: "Requests", href: "/admin/dashboard/requests", icon: FileText },
     { name: "Reviews", href: "/admin/dashboard/reviews", icon: Star },
+    { name: "Subscribers", href: "/admin/dashboard/subscribers", icon: Mail },
     { name: "Site Settings", href: "/admin/dashboard/settings", icon: Settings },
   ];
 
@@ -31,7 +32,7 @@ export default function AdminDashboardLayout({ children }: { children: React.Rea
             <div className="flex items-center justify-between md:block mb-3 md:mb-8 px-2 md:px-4">
               <div>
                 <h2 className="text-lg md:text-xl font-bold tracking-tight">Master Admin</h2>
-                <p className="text-xs text-muted-foreground mt-0.5 md:mt-1">admin@gmail.com</p>
+                <p className="text-xs text-muted-foreground mt-0.5 md:mt-1">Store management</p>
               </div>
               <form action={logoutAdmin} className="md:hidden">
                 <button type="submit" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 border border-red-200 dark:border-red-900 transition-colors">

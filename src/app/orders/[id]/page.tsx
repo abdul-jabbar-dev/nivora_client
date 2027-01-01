@@ -93,7 +93,7 @@ export default function OrderDetailsPage() {
     setIsBuyingAgain(true);
     for (const item of order.items) {
       if (item.product) {
-        await addItem(item.product, undefined, item.quantity);
+        await addItem(item.product, item.variant || undefined, item.quantity);
       }
     }
     setIsBuyingAgain(false);
@@ -228,7 +228,7 @@ export default function OrderDetailsPage() {
                             {item.product?.name}
                           </Link>
                           <p className="text-sm text-muted-foreground mt-1">
-                            Qty: {item.quantity}
+                            {item.variant && <span>{item.variant} · </span>}Qty: {item.quantity}
                           </p>
                         </div>
                         <div className="font-semibold text-lg">

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
-import { getWhatsappConfig, saveWhatsappConfig } from "../actions";
+import { getWhatsappConfig, saveWhatsappConfig } from "@/lib/adminActions";
 
 const input = "flex h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
 

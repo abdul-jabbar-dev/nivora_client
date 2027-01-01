@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { getCustomerById } from "../../actions";
+import { getCustomerById } from "@/lib/adminActions";
 import { Loader2, ArrowLeft, User, Package, MapPin, Calendar, Clock, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { use } from "react";
