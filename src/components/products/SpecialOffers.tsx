@@ -30,16 +30,16 @@ export function SpecialOffers() {
   }
 
   return (
-    <section className="py-24 bg-red-50/50 overflow-hidden">
+    <section className="py-24 bg-red-50/50 dark:bg-red-950/20 overflow-hidden">
       <Container>
         <div className="flex items-end justify-between mb-12">
           <div>
             <div className="flex items-center gap-2 mb-2 text-red-600">
               <Tag className="w-5 h-5" />
-              <span className="font-bold text-sm tracking-widest uppercase">Limited Time</span>
+              <span className="font-bold text-sm tracking-widest uppercase">সীমিত সময়</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-              Special Offers
+              বিশেষ অফার
             </h2>
           </div>
 

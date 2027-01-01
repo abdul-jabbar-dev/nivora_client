@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense, useRef, Fragment } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { deleteProduct, updateProduct, createProduct, getAdminProducts } from "../actions";
+import { deleteProduct, updateProduct, createProduct, getAdminProducts } from "@/lib/adminActions";
 import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { Plus, Edit, Trash2, Search, Package, MoreVertical, X } from "lucide-react";

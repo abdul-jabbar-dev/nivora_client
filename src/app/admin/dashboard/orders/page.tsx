@@ -2,7 +2,7 @@
 
 import { buyerName } from "@/lib/buyer";
 import React, { useEffect, useState } from "react";
-import { getAllAdminOrders, deleteAdminOrder } from "@/services/adminOrderService";
+import { getAllAdminOrders, deleteAdminOrder } from "@/lib/adminActions";
 import { Loader2, Trash2 } from "lucide-react";
 import Link from "next/link";
 

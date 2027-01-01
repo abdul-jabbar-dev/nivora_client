@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { createProduct } from "../../actions";
+import { createProduct } from "@/lib/adminActions";
 import { Button } from "@/components/ui/Button";
 import { ENV } from "@/lib/env";
 

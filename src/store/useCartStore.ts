@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { Product } from "@/types/product";
 import { variantLabel } from "@/lib/variants";
+import { refreshed } from "@/lib/cart";
 import { useAuthStore } from "./useAuthStore";
 import { ENV } from "@/lib/env";
 
@@ -47,6 +48,7 @@ interface CartStore {
   getCartTotal: () => number;
   getCartCount: () => number;
   syncWithBackend: () => Promise<void>;
+  refreshPrices: () => Promise<void>;
 }
 
 export const useCartStore = create<CartStore>()(
@@ -133,6 +135,18 @@ export const useCartStore = create<CartStore>()(
       getCartCount: () => {
         const { items } = get();
         return items.reduce((count, item) => count + item.quantity, 0);
+      },
+
+      refreshPrices: async () => {
+        const fresh = new Map<string, Product | null>();
+        await Promise.all([...new Set(get().items.map((i) => i.product.id))].map(async (id) => {
+          try {
+            const res = await fetch(`${API_URL}/products/${id}`, { cache: "no-store" });
+            if (res.ok) fresh.set(id, await res.json());
+            else if (res.status === 404) fresh.set(id, null);
+          } catch (err) { console.error('Failed to check a price', err); }
+        }));
+        set((state) => ({ items: refreshed(state.items, fresh) }));
       },
 
       syncWithBackend: async () => {

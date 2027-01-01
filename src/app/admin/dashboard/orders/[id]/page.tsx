@@ -2,7 +2,7 @@
 
 import { buyerName } from "@/lib/buyer";
 import React, { useEffect, useState } from "react";
-import { getAdminOrderById, updateOrderStatus, deleteAdminOrder } from "@/services/adminOrderService";
+import { getAdminOrderById, updateOrderStatus, deleteAdminOrder } from "@/lib/adminActions";
 import { Loader2, ArrowLeft, Package, Truck, CheckCircle2, Clock, Printer, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -83,8 +83,8 @@ export default function AdminOrderDetailsPage() {
       await updateOrderStatus(order.id, selectedStatus, statusNote);
       await fetchOrder(); // Refresh order data
       setShowStatusModal(false);
-    } catch (err) {
-      alert("Failed to update status");
+    } catch (err: any) {
+      alert(err.message || "Failed to update status");
     } finally {
       setIsUpdatingStatus(false);
     }

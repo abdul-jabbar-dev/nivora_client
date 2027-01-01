@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { updateProduct, deleteProduct, getAdminProduct } from "../../../actions";
+import { updateProduct, deleteProduct, getAdminProduct } from "@/lib/adminActions";
 import { Button } from "@/components/ui/Button";
 import { ENV } from "@/lib/env";
 import { Trash2, ArrowLeft } from "lucide-react";

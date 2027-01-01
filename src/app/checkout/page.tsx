@@ -42,6 +42,11 @@ export default function CheckoutPage() {
     fetchSiteSettings();
   }, []);
 
+  // Offers start and end after a product was put in the cart.
+  useEffect(() => {
+    useCartStore.getState().refreshPrices();
+  }, []);
+
   // A logged-in customer does not type the same things again.
   useEffect(() => {
     if (!session) return;
@@ -107,13 +112,13 @@ export default function CheckoutPage() {
         phone: created.phoneNumber,
         address: created.address,
         area: shippingMethod === 'sameday' ? 'ঢাকা সিটির ভিতরে' : 'ঢাকার বাইরে',
-        lines: items.map(item => ({
+        lines: created.items.map((item: any) => ({
           name: item.product.name,
-          variant: item.variant,
+          variant: item.variant || undefined,
           quantity: item.quantity,
-          price: item.product.offerPrice ?? item.product.price,
+          price: item.price,
         })),
-        delivery: created.total - subtotal,
+        delivery: created.total - created.items.reduce((sum: number, i: any) => sum + i.price * i.quantity, 0),
         total: created.total,
       });
       if (chat) chat.location.href = whatsapp;

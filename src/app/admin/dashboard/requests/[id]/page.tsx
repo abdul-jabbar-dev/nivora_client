@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { getProductRequestById, updateProductRequestStatus, deleteProductRequest } from "../actions";
+import { getProductRequestById, updateProductRequestStatus, deleteProductRequest } from "@/lib/adminActions";
 import { Loader2, ArrowLeft, Image as ImageIcon, MapPin, Calendar, CheckCircle, Clock, XCircle, Info, Phone, Trash2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";

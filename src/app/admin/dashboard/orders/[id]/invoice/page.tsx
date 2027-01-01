@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { getAdminOrderById } from "@/services/adminOrderService";
+import { getAdminOrderById } from "@/lib/adminActions";
 import { InvoiceTemplate } from "@/components/orders/InvoiceTemplate";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";

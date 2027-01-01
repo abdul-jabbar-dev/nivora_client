@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { createCategory, updateCategory, deleteCategory, updateCategoryNav } from "../actions";
+import { createCategory, updateCategory, deleteCategory, updateCategoryNav } from "@/lib/adminActions";
 import { Button } from "@/components/ui/Button";
 import { ENV } from "@/lib/env";
 import { Edit, Trash2, X, Loader2 } from "lucide-react";

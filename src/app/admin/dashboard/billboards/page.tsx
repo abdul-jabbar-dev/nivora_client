@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { createBillboard, deleteBillboard, getBillboards, toggleBillboardActive } from "../actions";
+import { createBillboard, deleteBillboard, getBillboards, toggleBillboardActive } from "@/lib/adminActions";
 import { Button } from "@/components/ui/Button";
 import { ENV } from "@/lib/env";
 

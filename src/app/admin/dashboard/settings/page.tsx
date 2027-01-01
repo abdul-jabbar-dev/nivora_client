@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/Button";
 import { toast } from "sonner";
 import { ENV } from "@/lib/env";
-import { updateSiteSettings } from "../actions";
+import { updateSiteSettings } from "@/lib/adminActions";
 
 interface SiteSettings {
   facebookUrl: string;

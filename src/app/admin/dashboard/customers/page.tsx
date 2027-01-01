@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { getAllCustomers } from "../actions";
+import { getAllCustomers } from "@/lib/adminActions";
 import { Loader2, User, ShieldCheck, Search, Users } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
