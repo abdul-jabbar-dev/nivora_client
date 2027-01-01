@@ -1,39 +1,10 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
 import { revalidatePath } from "next/cache";
 import { ENV } from "@/lib/env";
+import { getAuthHeaders } from "@/lib/apiAuth";
 
 const API_URL = ENV.NEXT_PUBLIC_API_URL;
-
-async function getAuthHeaders(): Promise<Record<string, string>> {
-  const cookieStore = await cookies();
-  const adminSession = cookieStore.get("admin_session");
-  if (adminSession?.value === "true") {
-    const adminSecret = process.env.ADMIN_SECRET || "admin_secret_12345";
-    return {
-      "x-admin-secret": adminSecret,
-      "Authorization": `Bearer ${adminSecret}`,
-    };
-  }
-
-  const supabase = createServerClient(
-    ENV.SUPABASE_URL,
-    ENV.SUPABASE_ANON_KEY,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-      },
-    }
-  );
-  const { data: { session } } = await supabase.auth.getSession();
-  return {
-    "Authorization": `Bearer ${session?.access_token || ""}`,
-  };
-}
 
 export async function getProductRequests() {
   const headers = await getAuthHeaders();

@@ -205,7 +205,7 @@ export default function OrdersPage() {
                               </div>
                               <div className="flex-1">
                                 <p className="font-medium">{item.product.name}</p>
-                                <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
+                                <p className="text-xs text-muted-foreground">{item.variant && <span>{item.variant} · </span>}Qty: {item.quantity}</p>
                               </div>
                               <div className="font-medium">৳{(item.price * item.quantity).toFixed(2)}</div>
                             </div>

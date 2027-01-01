@@ -1,39 +1,10 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
 import { revalidatePath } from "next/cache";
 import { ENV } from "@/lib/env";
+import { getAuthHeaders } from "@/lib/apiAuth";
 
 const API_URL = ENV.NEXT_PUBLIC_API_URL;
-
-async function getAuthHeaders(): Promise<Record<string, string>> {
-  const cookieStore = await cookies();
-  const adminSession = cookieStore.get("admin_session");
-  if (adminSession?.value === "true") {
-    const adminSecret = process.env.ADMIN_SECRET || "admin_secret_12345";
-    return {
-      "x-admin-secret": adminSecret,
-      "Authorization": `Bearer ${adminSecret}`,
-    };
-  }
-
-  const supabase = createServerClient(
-    ENV.SUPABASE_URL,
-    ENV.SUPABASE_ANON_KEY,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-      },
-    }
-  );
-  const { data: { session } } = await supabase.auth.getSession();
-  return {
-    "Authorization": `Bearer ${session?.access_token || ""}`,
-  };
-}
 
 export async function getProductWithAnalytics(id: string) {
   const headers = await getAuthHeaders();
@@ -326,4 +297,41 @@ export async function updateSiteSettings(data: any) {
 
   revalidatePath("/admin/dashboard/settings");
   return response.json();
+}
+
+async function adminRequest(path: string, init: RequestInit = {}) {
+  const response = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...(await getAuthHeaders()) },
+    cache: "no-store",
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || "Request failed");
+  return data;
+}
+
+// These include hidden products and supplier details, which the public API leaves out.
+export async function getAdminProducts(page: number, limit: number, filter?: string) {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit), ...(filter && { filter }) });
+  return adminRequest(`/products/admin/list?${query}`);
+}
+
+export async function getAdminProduct(id: string) {
+  return adminRequest(`/products/admin/${encodeURIComponent(id)}`);
+}
+
+export async function getAllAdminReviews(page = 1, limit = 20, rating?: number) {
+  return adminRequest(`/reviews/admin/all?page=${page}&limit=${limit}${rating ? `&rating=${rating}` : ""}`);
+}
+
+export async function addAdminReply(reviewId: string, reply: string) {
+  return adminRequest(`/reviews/${encodeURIComponent(reviewId)}/reply`, { method: "PATCH", body: JSON.stringify({ reply }) });
+}
+
+export async function deleteReview(reviewId: string) {
+  return adminRequest(`/reviews/${encodeURIComponent(reviewId)}`, { method: "DELETE" });
+}
+
+export async function getSubscribers(): Promise<{ id: string; email: string; createdAt: string }[]> {
+  return adminRequest("/newsletter");
 }

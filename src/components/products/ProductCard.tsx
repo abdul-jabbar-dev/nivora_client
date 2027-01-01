@@ -8,6 +8,7 @@ import { Product } from "@/types/product";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { useCartStore } from "@/store/useCartStore";
+import { variantLabel } from "@/lib/variants";
 import { useWatchlistStore } from "@/store/useWatchlistStore";
 import { useState, useEffect } from "react";
 
@@ -98,7 +99,7 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
             </Button>
           ) : (
             <Button 
-              onClick={() => addItem(product, product.variants?.[0] || undefined)}
+              onClick={() => addItem(product, variantLabel(product.variants))}
               className="w-full h-9 bg-background/95 text-foreground backdrop-blur hover:bg-foreground hover:text-background rounded-full transition-colors text-xs font-medium shadow-md"
             >
               <ShoppingBag className="h-3.5 w-3.5 mr-1.5" />
@@ -133,7 +134,7 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
             <Button
               size="sm"
               variant="outline"
-              onClick={() => addItem(product, product.variants?.[0] || undefined)}
+              onClick={() => addItem(product, variantLabel(product.variants))}
               className="sm:hidden h-7 px-2 rounded-full text-xs gap-1 border-border shadow-xs"
               title="Add to cart"
             >

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAllAdminReviews, addAdminReply, deleteReview } from "@/services/reviewService";
+import { getAllAdminReviews, addAdminReply, deleteReview } from "../actions";
 import { Star, Reply, CheckCircle2, MessageSquareReply, ExternalLink, Trash2, Loader2, StarHalf } from "lucide-react";
 import { StarRating } from "@/components/ui/StarRating";
 import { Button } from "@/components/ui/Button";

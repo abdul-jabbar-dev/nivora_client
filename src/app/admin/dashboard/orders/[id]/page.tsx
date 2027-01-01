@@ -194,7 +194,7 @@ export default function AdminOrderDetailsPage() {
                     <p className="font-medium text-sm truncate hover:underline underline-offset-4">
                       <Link href={`/products/${item.product.slug || item.product.id}`}>{item.product.name}</Link>
                     </p>
-                    <p className="text-xs text-muted-foreground mt-1">Qty: {item.quantity} × ৳{item.price.toFixed(2)}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{item.variant && <span>{item.variant} · </span>}Qty: {item.quantity} × ৳{item.price.toFixed(2)}</p>
                   </div>
                   <div className="font-medium">
                     ৳{(item.price * item.quantity).toFixed(2)}

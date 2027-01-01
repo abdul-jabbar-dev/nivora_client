@@ -96,8 +96,7 @@ export function CartSidebar() {
                       </Link>
                       {item.variant && (
                         <p className="text-sm text-muted-foreground mt-0.5">
-                          {item.variant.type === 'color' ? 'Color: ' : 'Size: '}
-                          {item.variant.options?.[0]?.name || item.variant.type}
+                          {item.variant}
                         </p>
                       )}
                     </div>
@@ -126,8 +125,8 @@ export function CartSidebar() {
                         {item.quantity}
                       </span>
                       <button 
-                        onClick={() => updateQuantity(item.id, Math.min((item.variant ? (item.variant as any).inventory || (item.variant as any).stock || 0 : item.product.stock || 0), item.quantity + 1))}
-                        disabled={item.quantity >= (item.variant ? (item.variant as any).inventory || (item.variant as any).stock || 0 : item.product.stock || 0)}
+                        onClick={() => updateQuantity(item.id, Math.min((item.product.stock || 0), item.quantity + 1))}
+                        disabled={item.quantity >= (item.product.stock || 0)}
                         aria-label="Increase quantity"
                         className="flex-1 h-full flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-50"
                       >

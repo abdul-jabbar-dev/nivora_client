@@ -135,7 +135,7 @@ function ProductsAdminPageContent() {
       selectedFiles.forEach(file => uploadFormData.append('files', file));
       uploadFormData.append('folder', 'product');
       
-      const uploadRes = await fetch(`${ENV.NEXT_PUBLIC_API_URL}/upload`, {
+      const uploadRes = await fetch("/api/admin/upload", {
         method: "POST",
         body: uploadFormData,
       });
@@ -167,7 +167,7 @@ function ProductsAdminPageContent() {
              const vForm = new FormData();
              vForm.append("files", opt.imageFile);
              vForm.append("folder", "product");
-             const vRes = await fetch(`${ENV.NEXT_PUBLIC_API_URL}/upload`, { method: "POST", body: vForm });
+             const vRes = await fetch("/api/admin/upload", { method: "POST", body: vForm });
              if (vRes.ok) {
                const vData = await vRes.json();
                imageUrl = vData.urls[0];

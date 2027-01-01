@@ -9,6 +9,7 @@ import { TrustFeatures } from "./TrustFeatures";
 import { ProductDetails } from "./ProductDetails";
 import { ProductInteractions } from "./ProductInteractions";
 import { Product } from "@/types/product";
+import { useVariantStore } from "@/store/useVariantStore";
 
 interface ProductInteractiveAreaProps {
   product: Product;
@@ -16,6 +17,7 @@ interface ProductInteractiveAreaProps {
 
 export function ProductInteractiveArea({ product }: ProductInteractiveAreaProps) {
   const defaultImages = product.images?.length > 0 ? product.images : [product.imageUrl];
+  const choose = useVariantStore((s) => s.choose);
   const [activeIndex, setActiveIndex] = useState(0);
   const [overrideImage, setOverrideImage] = useState<string | null>(null);
 
@@ -77,7 +79,10 @@ export function ProductInteractiveArea({ product }: ProductInteractiveAreaProps)
             <div className="mt-6">
               <VariantSelector 
                 variants={product.variants} 
-                onVariantChange={(type, opt) => handleVariantSelect(opt.image || undefined)} 
+                onVariantChange={(type, opt) => {
+                  choose(product.id, type, opt.name);
+                  handleVariantSelect(opt.image || undefined);
+                }}
               />
             </div>
           )}

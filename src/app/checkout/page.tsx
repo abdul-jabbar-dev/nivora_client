@@ -37,6 +37,7 @@ export default function CheckoutPage() {
   const [isMounted, setIsMounted] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [orderNumber, setOrderNumber] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'bkash' | 'cod'>('cod');
   const [shippingMethod, setShippingMethod] = useState<'sameday' | 'nationwide'>('sameday');
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
@@ -97,7 +98,7 @@ export default function CheckoutPage() {
   };
 
   const subtotal = getCartTotal();
-  let shipping = shippingMethod === 'sameday' ? 70 : 120;
+  let shipping = shippingMethod === 'sameday' ? 70 : 130;
   if (siteSettings?.freeShippingThreshold > 0 && subtotal >= siteSettings.freeShippingThreshold) {
     shipping = 0;
   }
@@ -128,7 +129,6 @@ export default function CheckoutPage() {
       
       // Then create the order
       const orderPayload = {
-        total,
         address: formData.address,
         city: formData.city,
         zip: formData.zip,
@@ -140,18 +140,19 @@ export default function CheckoutPage() {
         trxId: formData.trxId,
         items: items.map(item => ({
           productId: item.product.id,
-          quantity: item.quantity,
-          price: item.product.offerPrice ?? item.product.price
+          variant: item.variant,
+          quantity: item.quantity
         }))
       };
       
-      await api.post('/orders', orderPayload);
+      const created = await api.post('/orders', orderPayload);
+      setOrderNumber(`ORD-${created.data.id.slice(-6).toUpperCase()}`);
       
       setIsSuccess(true);
       clearCart();
     } catch (err) {
       console.error('Checkout failed', err);
-      alert('Checkout failed. Please try again.');
+      alert((err as any)?.message || 'Checkout failed. Please try again.');
     } finally {
       setIsProcessing(false);
     }
@@ -168,10 +169,10 @@ export default function CheckoutPage() {
           </div>
           <h1 className="text-4xl font-bold tracking-tight mb-4">Order Confirmed!</h1>
           <p className="text-xl text-muted-foreground mb-8">
-            Thank you for your purchase. We've received your order and will email you a receipt and tracking information shortly.
+            Thank you for your purchase. We've received your order and will contact you to confirm delivery.
           </p>
           <p className="font-mono text-sm text-muted-foreground bg-muted p-4 rounded-lg inline-block mb-12">
-            Order #ORD-{Math.floor(Math.random() * 1000000).toString().padStart(6, '0')}
+            Order #{orderNumber}
           </p>
           <div>
             <Link href="/orders">
@@ -309,7 +310,7 @@ export default function CheckoutPage() {
                       <div className="flex-1">
                         <span className="font-semibold text-base flex items-center justify-between">
                           Outside Dhaka
-                          <span>৳120</span>
+                          <span>৳130</span>
                         </span>
                         <p className="text-sm text-muted-foreground mt-1">Steadfast Nationwide Delivery (24-48 hours)</p>
                       </div>
@@ -419,7 +420,7 @@ export default function CheckoutPage() {
                     <h3 className="font-medium text-sm line-clamp-1">{item.product.name}</h3>
                     {item.variant && (
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        {item.variant.options?.[0]?.name || item.variant.type}
+                        {item.variant}
                       </p>
                     )}
                   </div>

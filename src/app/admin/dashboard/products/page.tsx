@@ -3,12 +3,11 @@
 import { useState, useEffect, Suspense, useRef, Fragment } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { deleteProduct, updateProduct, createProduct } from "../actions";
+import { deleteProduct, updateProduct, createProduct, getAdminProducts } from "../actions";
 import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { Plus, Edit, Trash2, Search, Package, MoreVertical, X } from "lucide-react";
 import Image from "next/image";
-import { ENV } from "@/lib/env";
 
 interface Product {
   id: string;
@@ -65,16 +64,7 @@ function ProductsListContent() {
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const url = new URL(`${ENV.NEXT_PUBLIC_API_URL}/products`);
-      url.searchParams.set("limit", "10");
-      url.searchParams.set("page", currentPage.toString());
-      if (activeTab !== "all") {
-        url.searchParams.set("filter", activeTab);
-      }
-
-      const res = await fetch(url.toString());
-      if (!res.ok) throw new Error("Failed to fetch products");
-      const data = await res.json();
+      const data = await getAdminProducts(currentPage, 10, activeTab !== "all" ? activeTab : undefined);
       
       setProducts(data.products || []);
       setTotalPages(data.totalPages || 1);

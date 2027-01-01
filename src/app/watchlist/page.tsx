@@ -1,5 +1,6 @@
 "use client";
 
+import { variantLabel } from "@/lib/variants";
 import { useEffect, useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { ProductCard } from "@/components/products/ProductCard";
@@ -22,7 +23,7 @@ export default function WatchlistPage() {
 
   const handleAddAllToCart = () => {
     items.forEach(item => {
-      addItem(item, item.variants?.[0]);
+      addItem(item, variantLabel(item.variants));
     });
     openCart();
   };

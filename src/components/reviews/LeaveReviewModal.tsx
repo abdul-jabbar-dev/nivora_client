@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Star, Upload, Loader2, Trash2 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { createReview, checkReviewEligibility } from '../../services/reviewService';
+import { authHeader } from '@/lib/authHeader';
 import { ENV } from "@/lib/env";
 import Image from 'next/image';
 
@@ -98,6 +99,7 @@ export function LeaveReviewModal({
 
     const res = await fetch(`${ENV.NEXT_PUBLIC_API_URL}/upload`, {
       method: 'POST',
+      headers: await authHeader(),
       body: formData,
     });
 

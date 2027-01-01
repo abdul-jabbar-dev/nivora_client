@@ -1,11 +1,11 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { ENV } from './lib/env'
+import { ADMIN_COOKIE, isValidSession } from './lib/adminSession'
 
 export async function proxy(request: NextRequest) {
   // Admin dashboard protection
-  const adminSession = request.cookies.get('admin_session')
-  const isAdminAuthenticated = adminSession?.value === 'true'
+  const isAdminAuthenticated = isValidSession(request.cookies.get(ADMIN_COOKIE)?.value, process.env)
 
   if (request.nextUrl.pathname.startsWith('/admin/dashboard')) {
     if (!isAdminAuthenticated) {
@@ -88,6 +88,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * Feel free to modify this pattern to include more paths.
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!api/admin/upload|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

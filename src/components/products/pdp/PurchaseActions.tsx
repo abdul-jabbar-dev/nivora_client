@@ -5,6 +5,8 @@ import { Minus, Plus, ShoppingBag, Heart, Share2, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Product } from "@/types/product";
 import { useCartStore } from "@/store/useCartStore";
+import { useVariantStore } from "@/store/useVariantStore";
+import { variantLabel } from "@/lib/variants";
 import { useWatchlistStore } from "@/store/useWatchlistStore";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +22,7 @@ export function PurchaseActions({ product }: PurchaseActionsProps) {
   const [isMounted, setIsMounted] = useState(false);
   
   const addItem = useCartStore((state) => state.addItem);
+  const chosen = useVariantStore((s) => s.chosen[product.id]);
   const { addItem: addWatchlist, removeItem: removeWatchlist, isInWatchlist } = useWatchlistStore();
   const inventory = product.stock ?? 0;
 
@@ -66,7 +69,7 @@ export function PurchaseActions({ product }: PurchaseActionsProps) {
     setIsAdding(true);
     
     // Call our cart store
-    addItem(product, product.variants?.[0] || undefined, quantity);
+    addItem(product, variantLabel(product.variants, chosen), quantity);
     
     await new Promise((r) => setTimeout(r, 400));
     setIsAdding(false);

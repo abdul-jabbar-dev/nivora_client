@@ -2,19 +2,28 @@
 
 import { useState } from "react";
 import { Container } from "@/components/ui/Container";
+import { ENV } from "@/lib/env";
 import { Button } from "@/components/ui/Button";
 import { Mail, Loader2, CheckCircle2 } from "lucide-react";
 
 export function Newsletter() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [email, setEmail] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("loading");
-    // Simulate API call
-    setTimeout(() => {
-      setStatus("success");
-    }, 1500);
+    try {
+      const res = await fetch(`${ENV.NEXT_PUBLIC_API_URL}/newsletter`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      setStatus(res.ok ? "success" : "error");
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -35,6 +44,8 @@ export function Newsletter() {
             <input
               type="email"
               required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email address"
               className="flex-1 rounded-md border border-border bg-background px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
               disabled={status === "loading" || status === "success"}
@@ -44,7 +55,7 @@ export function Newsletter() {
               disabled={status === "loading" || status === "success"}
               className="min-w-[120px]"
             >
-              {status === "idle" && "Subscribe"}
+              {(status === "idle" || status === "error") && "Subscribe"}
               {status === "loading" && <Loader2 className="w-4 h-4 animate-spin" />}
               {status === "success" && (
                 <>
@@ -54,9 +65,12 @@ export function Newsletter() {
               )}
             </Button>
           </form>
+          {status === "error" && (
+            <p className="text-sm text-red-600 mt-4 font-medium">Could not subscribe. Please try again.</p>
+          )}
           {status === "success" && (
             <p className="text-sm text-green-600 mt-4 font-medium">
-              Thank you for subscribing! Check your inbox soon.
+              Thank you for subscribing!
             </p>
           )}
         </div>

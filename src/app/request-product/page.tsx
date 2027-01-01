@@ -7,6 +7,7 @@ import { Upload, X, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { authHeader } from "@/lib/authHeader";
 import { ENV } from "@/lib/env";
 
 export default function RequestProductPage() {
@@ -73,15 +74,14 @@ export default function RequestProductPage() {
 
         const uploadRes = await fetch(`${ENV.NEXT_PUBLIC_API_URL}/upload`, {
           method: "POST",
+          headers: await authHeader(),
           body: formData,
         });
 
-        if (uploadRes.ok) {
-          const uploadData = await uploadRes.json();
-          if (uploadData.urls) {
-            uploadedUrls.push(...uploadData.urls);
-          }
-        }
+        // Do not send the request without the photos the customer chose.
+        const uploadData = await uploadRes.json().catch(() => ({}));
+        if (!uploadRes.ok) throw new Error(uploadData.message || "Could not upload the photos");
+        uploadedUrls.push(...(uploadData.urls || []));
       }
 
       // 2. Submit request
@@ -94,13 +94,13 @@ export default function RequestProductPage() {
         color,
         size,
         quantity: parseInt(quantity, 10),
-        userId: user?.id || null,
       };
 
       const res = await fetch(`${ENV.NEXT_PUBLIC_API_URL}/product-requests`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...(await authHeader()),
         },
         body: JSON.stringify(payload),
       });

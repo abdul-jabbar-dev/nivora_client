@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { Product, ProductVariant } from "@/types/product";
+import { Product } from "@/types/product";
+import { variantLabel } from "@/lib/variants";
 import { useAuthStore } from "./useAuthStore";
 import { ENV } from "@/lib/env";
 
@@ -29,14 +30,14 @@ const fetchWithAuth = async (url: string, options: RequestInit = {}) => {
 export interface CartItem {
   id: string; // unique combination of product ID and variant ID
   product: Product;
-  variant?: ProductVariant;
+  variant?: string;
   quantity: number;
 }
 
 interface CartStore {
   items: CartItem[];
   isOpen: boolean;
-  addItem: (product: Product, variant?: ProductVariant, quantity?: number) => void;
+  addItem: (product: Product, variant?: string, quantity?: number) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
@@ -55,7 +56,7 @@ export const useCartStore = create<CartStore>()(
       isOpen: false,
       
       addItem: async (product, variant, quantity = 1) => {
-        const id = variant ? `${product.id}-${variant.type}` : product.id;
+        const id = variant ? `${product.id}-${variant}` : product.id;
         
         set((state) => {
           const existingItem = state.items.find((item) => item.id === id);
@@ -79,7 +80,7 @@ export const useCartStore = create<CartStore>()(
           try {
             await fetchWithAuth('/cart/items', { 
               method: 'POST', 
-              body: JSON.stringify({ productId: product.id, variant: variant?.type || null, quantity }) 
+              body: JSON.stringify({ productId: product.id, variant: variant || null, quantity }) 
             });
           } catch (err) { console.error('Failed to add to DB cart', err); }
         }
@@ -95,7 +96,7 @@ export const useCartStore = create<CartStore>()(
         }));
         if (useAuthStore.getState().user && itemToRemove) {
           try {
-            const variantPath = itemToRemove.variant ? `/${itemToRemove.variant.type}` : '';
+            const variantPath = itemToRemove.variant ? `/${encodeURIComponent(itemToRemove.variant)}` : '';
             await fetchWithAuth(`/cart/items/${itemToRemove.product.id}${variantPath}`, { method: 'DELETE' });
           } catch (err) { console.error('Failed to remove from DB cart', err); }
         }
@@ -112,7 +113,7 @@ export const useCartStore = create<CartStore>()(
           try {
             await fetchWithAuth('/cart/items', { 
               method: 'PUT', 
-              body: JSON.stringify({ productId: itemToUpdate.product.id, variant: itemToUpdate.variant?.type || null, quantity }) 
+              body: JSON.stringify({ productId: itemToUpdate.product.id, variant: itemToUpdate.variant || null, quantity }) 
             });
           } catch (err) { console.error('Failed to update DB cart quantity', err); }
         }
@@ -143,7 +144,7 @@ export const useCartStore = create<CartStore>()(
             .filter(item => item && item.product && item.product.id)
             .map(item => ({
               productId: item.product.id,
-              variant: item.variant?.type || null,
+              variant: item.variant || null,
               quantity: item.quantity || 1
             }));
           
@@ -158,7 +159,7 @@ export const useCartStore = create<CartStore>()(
               .map((item: any) => ({
                 id: item.variant ? `${item.productId}-${item.variant}` : item.productId,
                 product: item.product,
-                variant: item.variant ? { type: item.variant, label: item.variant } : undefined, // simplified variant mapping
+                variant: item.variant || undefined,
                 quantity: item.quantity
               }));
             set({ items: mergedItems });
@@ -171,6 +172,14 @@ export const useCartStore = create<CartStore>()(
     }),
     {
       name: "premium-cart-storage",
+      // Older carts saved the whole variant object; keep its label only.
+      version: 1,
+      migrate: (saved: any) => ({
+        ...saved,
+        items: (saved?.items || []).map((item: any) =>
+          typeof item.variant === "object" ? { ...item, variant: variantLabel([item.variant].filter(Boolean)) } : item
+        ),
+      }),
       partialize: (state) => ({ items: state.items }), // Only persist items, not UI state (isOpen)
     }
   )

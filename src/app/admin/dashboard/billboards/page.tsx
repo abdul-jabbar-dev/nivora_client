@@ -65,7 +65,7 @@ export default function BillboardsAdminPage() {
         uploadFormData.append("files", imageFile);
         uploadFormData.append("folder", "billboards");
 
-        const uploadRes = await fetch(`${ENV.NEXT_PUBLIC_API_URL}/upload`, {
+        const uploadRes = await fetch("/api/admin/upload", {
           method: "POST",
           body: uploadFormData,
         });
