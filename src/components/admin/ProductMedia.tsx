@@ -35,22 +35,38 @@ export function ProductMedia({ images, onImages, videoUrl, onVideo }: {
     }
   };
 
+  // A product holds many photos and one video: a newer video takes its place.
+  const add = (files: File[]) => {
+    const photos = files.filter((f) => f.type.startsWith("image/"));
+    const videos = files.filter((f) => !f.type.startsWith("image/"));
+    if (!files.length) return;
+    upload(videos.length ? "files" : "photos", async () => {
+      if (videos.length > 1 || videos.some((v) => !["video/mp4", "video/webm"].includes(v.type))) {
+        throw new Error("Choose one MP4 or WEBM video. Nothing was uploaded.");
+      }
+      if (photos.length) onImages([...images, ...(await send("/api/admin/upload", "files", photos, { folder: "product" })).urls]);
+      if (videos.length) onVideo((await send("/api/admin/upload/video", "file", videos)).url);
+    });
+  };
+
   const input = "flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
 
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <label className="text-sm font-medium">Product photos (you can choose several)</label>
+        <label htmlFor="media" className="text-sm font-medium">Photos and video</label>
+        <p className="text-xs text-muted-foreground">Choose several photos and one MP4/WEBM video together (video up to 50MB).</p>
         <input
+          id="media"
           type="file"
-          accept="image/*"
+          accept="image/*,video/mp4,video/webm"
           multiple
           disabled={!!busy}
           className={input}
           onChange={(e) => {
             const files = Array.from(e.target.files || []);
             e.target.value = "";
-            if (files.length) upload("photos", async () => onImages([...images, ...(await send("/api/admin/upload", "files", files, { folder: "product" })).urls]));
+            add(files);
           }}
         />
         <div className="flex flex-wrap gap-3">
@@ -68,19 +84,8 @@ export function ProductMedia({ images, onImages, videoUrl, onVideo }: {
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">Video (optional): a YouTube link, or upload MP4/WEBM up to 50MB</label>
+        <label className="text-sm font-medium">Video link (a YouTube link, or the file uploaded above)</label>
         <input type="url" value={videoUrl} onChange={(e) => onVideo(e.target.value)} placeholder="https://youtu.be/..." className={input} />
-        <input
-          type="file"
-          accept="video/mp4,video/webm"
-          disabled={!!busy}
-          className={input}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (file) upload("video", async () => onVideo((await send("/api/admin/upload/video", "file", [file])).url));
-          }}
-        />
         {videoUrl && !videoSource(videoUrl) && <p className="text-xs text-red-600">This link cannot be played. Use a YouTube link or an MP4/WEBM file.</p>}
       </div>
       {busy && <p className="text-sm">Uploading {busy}...</p>}
