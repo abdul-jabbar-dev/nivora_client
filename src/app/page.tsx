@@ -5,6 +5,7 @@ import { UpcomingProducts } from "@/components/products/UpcomingProducts";
 
 import { Newsletter } from "@/components/marketing/Newsletter";
 import { RequestProductBanner } from "@/components/marketing/RequestProductBanner";
+import { HowToOrder } from "@/components/marketing/HowToOrder";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { BRAND } from "@/lib/brand";
 import { Container } from "@/components/ui/Container";
@@ -75,6 +76,7 @@ export default function Home() {
       <UpcomingProducts />
 
       <SpecialOffers />
+      <HowToOrder />
       <RequestProductBanner />
 
       <Newsletter />

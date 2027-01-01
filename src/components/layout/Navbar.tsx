@@ -265,7 +265,7 @@ export function Navbar({
                   href="/shop"
                   className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors relative group py-4"
                 >
-                  Shop
+                  সব পণ্য
                   <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-foreground transition-all group-hover:w-full" />
                 </Link>
 
@@ -385,7 +385,7 @@ export function Navbar({
                 href="/request-product"
                 className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors relative group"
               >
-                Request Product
+                পণ্যের অনুরোধ
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-foreground transition-all group-hover:w-full" />
               </Link>
             </nav>

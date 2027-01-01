@@ -79,3 +79,19 @@
 nextjs-portal {
   display: none !important;
 }
+
+/* Text written in the admin's editor (Quill), and the imported descriptions. */
+.rich { line-height: 1.8; overflow-wrap: anywhere; }
+.rich h1, .rich h2, .rich h3 { color: var(--primary); font-weight: 700; margin: 1.25em 0 0.5em; line-height: 1.4; }
+.rich h1 { font-size: 1.5rem; }
+.rich h2 { font-size: 1.3rem; }
+.rich h3 { font-size: 1.125rem; }
+.rich > :first-child { margin-top: 0; }
+.rich p { margin-bottom: 0.75em; }
+.rich ul, .rich ol { margin: 0 0 1em; padding-left: 1.4rem; }
+.rich ul, .rich li[data-list="bullet"] { list-style: disc; }
+.rich ol, .rich li[data-list="ordered"] { list-style: decimal; }
+.rich a { text-decoration: underline; color: var(--primary); }
+.rich img, .rich iframe, .rich video { max-width: 100%; border-radius: 0.75rem; }
+.rich iframe { width: 100%; aspect-ratio: 16 / 9; }
+.rich .ql-align-center { text-align: center; }

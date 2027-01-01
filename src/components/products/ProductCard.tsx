@@ -67,7 +67,7 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
             )}
             {product.isNew && product.status !== "upcoming" && (
               <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] sm:text-xs font-semibold text-primary-foreground shadow-xs">
-                New
+                নতুন
               </span>
             )}
             {discount > 0 && !hideDiscountInfo && (
@@ -114,7 +114,7 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
           <span className="truncate max-w-[90px] sm:max-w-[120px]">
             {typeof product.category === 'object' ? (product.category as any)?.name : product.category}
           </span>
-          <StarRating rating={product.rating} size="xs" showNumber count={product.reviewCount} />
+          {product.reviewCount > 0 && <StarRating rating={product.rating} size="xs" showNumber count={product.reviewCount} />}
         </div>
         <Link href={`/products/${product.slug || product.id}`} className="font-medium text-sm hover:underline underline-offset-4 line-clamp-2 min-h-[2.5rem]">
           {product.name}
@@ -122,11 +122,11 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
         <div className="flex items-center justify-between w-full mt-0.5">
           <div className="flex items-baseline gap-1.5 flex-wrap">
             <span className="font-bold text-sm sm:text-base text-foreground font-mono">
-              ৳{currentPrice.toFixed(2)}
+              ৳{currentPrice}
             </span>
             {oldPrice && oldPrice > currentPrice && (
               <span className="text-xs text-muted-foreground line-through font-mono">
-                ৳{oldPrice.toFixed(2)}
+                ৳{oldPrice}
               </span>
             )}
           </div>

@@ -142,9 +142,9 @@ export function CustomerReviews({
     <div id="reviews" className="py-12 border-t border-border mt-12 scroll-mt-24">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Customer Reviews</h2>
+          <h2 className="text-2xl font-bold tracking-tight">ক্রেতাদের রিভিউ</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Verified ratings and feedback from verified purchasers.
+            যারা পণ্য কিনেছেন, তাদের মতামত।
           </p>
         </div>
         {canReview && (
@@ -153,42 +153,42 @@ export function CustomerReviews({
             className="rounded-full shadow-sm hover:shadow transition-all self-start sm:self-auto"
           >
             <PenSquare className="w-4 h-4 mr-2" />
-            {hasExistingReview ? "Edit Your Review" : "Write a Review"}
+            {hasExistingReview ? "রিভিউ বদলান" : "রিভিউ লিখুন"}
           </Button>
         )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14">
         {/* Left Col: Accurate Rating Breakdown */}
-        <div className="md:col-span-4 flex flex-col gap-6">
+        <div className={totalReviews > 0 ? "md:col-span-4 flex flex-col gap-6" : "hidden"}>
           <div className="bg-muted/30 p-6 rounded-2xl border border-border flex flex-col gap-3">
             <div className="flex items-baseline gap-3">
               <span className="text-5xl font-extrabold tracking-tight">
                 {totalReviews > 0 ? averageRating.toFixed(1) : "0.0"}
               </span>
               <span className="text-muted-foreground text-sm font-medium">
-                out of 5.0
+                / ৫
               </span>
             </div>
 
             <div className="flex items-center gap-2">
               <StarRating rating={averageRating} size="md" />
               <span className="text-xs text-muted-foreground font-medium">
-                ({totalReviews} {totalReviews === 1 ? "review" : "reviews"})
+                ({totalReviews} টি রিভিউ)
               </span>
             </div>
 
             <p className="text-xs text-muted-foreground">
               {totalReviews > 0
-                ? `Based on ${totalReviews} verified ratings`
-                : "No customer reviews yet. Be the first to share your experience!"}
+                ? `${totalReviews} টি রিভিউ থেকে`
+                : ""}
             </p>
           </div>
 
           {/* Star Rating Distribution */}
           <div className="flex flex-col gap-2.5">
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Rating Breakdown
+              রেটিং
             </h3>
             {distribution.map((dist) => {
               const isSelected = selectedRating === dist.stars;
@@ -221,9 +221,9 @@ export function CustomerReviews({
         </div>
 
         {/* Right Col: Filters & Reviews List */}
-        <div className="md:col-span-8 flex flex-col gap-6">
+        <div className={`${totalReviews > 0 ? "md:col-span-8" : "md:col-span-12"} flex flex-col gap-6`}>
           {/* Star Filter Pills */}
-          <div className="flex items-center gap-2 flex-wrap pb-2 border-b border-border/60">
+          <div className={totalReviews > 0 ? "flex items-center gap-2 flex-wrap pb-2 border-b border-border/60" : "hidden"}>
             <button
               onClick={() => handleRatingFilter(null)}
               className={`text-xs px-3 py-1.5 rounded-full font-medium transition-all ${
@@ -232,7 +232,7 @@ export function CustomerReviews({
                   : "bg-muted hover:bg-muted/80 text-muted-foreground"
               }`}
             >
-              All ({totalReviews})
+              সব ({totalReviews})
             </button>
             {[5, 4, 3, 2, 1].map((stars) => {
               const count = getStarCount(stars);
@@ -256,7 +256,7 @@ export function CustomerReviews({
           {/* Review List */}
           {isLoading ? (
             <div className="py-12 text-center text-muted-foreground">
-              Loading reviews...
+              রিভিউ আনা হচ্ছে...
             </div>
           ) : reviews.length > 0 ? (
             <div className="flex flex-col divide-y divide-border">
@@ -275,7 +275,7 @@ export function CustomerReviews({
                           <span>{new Date(review.createdAt).toLocaleDateString()}</span>
                           <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
                             <CheckCircle2 className="w-3 h-3" />
-                            Verified Purchase
+                            যাচাইকৃত ক্রেতা
                           </span>
                         </div>
                       </div>
@@ -311,7 +311,7 @@ export function CustomerReviews({
                     <div className="mt-3 bg-muted/40 p-4 rounded-xl border border-border/60">
                       <div className="flex items-center gap-2 mb-1.5 text-primary font-semibold text-xs">
                         <MessageSquareReply className="w-3.5 h-3.5" />
-                        Reply from নিত্যায়ন Support
+                        নিত্যায়নের উত্তর
                       </div>
                       <p className="text-xs text-foreground/80 leading-relaxed whitespace-pre-line">
                         {review.adminReply}
@@ -326,12 +326,12 @@ export function CustomerReviews({
               <Star className="w-8 h-8 text-muted-foreground/40 stroke-1" />
               <p className="text-sm">
                 {selectedRating
-                  ? `No ${selectedRating}-star reviews found.`
-                  : "No reviews yet. Be the first to review this product!"}
+                  ? `${selectedRating} তারার কোনো রিভিউ নেই।`
+                  : "এখনো কোনো রিভিউ নেই।"}
               </p>
               {canReview && (
                 <Button variant="outline" size="sm" onClick={() => setIsModalOpen(true)}>
-                  {hasExistingReview ? "Edit Your Review" : "Write the First Review"}
+                  {hasExistingReview ? "রিভিউ বদলান" : "প্রথম রিভিউ লিখুন"}
                 </Button>
               )}
             </div>
@@ -346,7 +346,7 @@ export function CustomerReviews({
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage <= 1 || isLoading}
               >
-                <ChevronLeft className="w-4 h-4 mr-1" /> Previous
+                <ChevronLeft className="w-4 h-4 mr-1" /> আগের
               </Button>
               <span className="text-xs text-muted-foreground">
                 Page {currentPage} of {totalPages}
@@ -357,7 +357,7 @@ export function CustomerReviews({
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage >= totalPages || isLoading}
               >
-                Next <ChevronRight className="w-4 h-4 ml-1" />
+                পরের <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             </div>
           )}

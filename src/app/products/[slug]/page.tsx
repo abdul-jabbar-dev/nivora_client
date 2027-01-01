@@ -200,7 +200,7 @@ export default async function ProductPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
       />
-      <Container className="pt-24 lg:pt-32 max-w-none w-[85%] xl:w-[65%]">
+      <Container className="pt-20 lg:pt-28 max-w-6xl">
         <Breadcrumb items={breadcrumbItems} />
 
         <ProductInteractiveArea product={product} />
@@ -219,7 +219,7 @@ export default async function ProductPage({ params }: PageProps) {
         {/* Related Products Section */}
         {relatedProducts.length > 0 && (
           <div className="py-16 border-t border-border">
-            <h2 className="text-2xl font-bold mb-8">You May Also Like</h2>
+            <h2 className="text-2xl font-bold mb-8">আরও দেখতে পারেন</h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               {relatedProducts.map((relatedProduct) => (
                 <ProductCard key={relatedProduct.id} product={relatedProduct} />

@@ -11,6 +11,7 @@ import { ENV } from "@/lib/env";
 
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
+import { ProductMedia } from "@/components/admin/ProductMedia";
 
 interface Category {
   id: string;
@@ -45,10 +46,9 @@ function ProductsAdminPageContent() {
   // Description state for rich text
   const [description, setDescription] = useState("");
 
-  // Images state
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>([]);
-  const [mainImageIndex, setMainImageIndex] = useState<number>(0);
+  // Images and video
+  const [images, setImages] = useState<string[]>([]);
+  const [videoUrl, setVideoUrl] = useState("");
 
   useEffect(() => {
     // Fetch categories from the public endpoint for the dropdown
@@ -104,17 +104,6 @@ function ProductsAdminPageContent() {
     setSpecifications(specifications.filter((_, i) => i !== index));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const filesArray = Array.from(e.target.files);
-      setSelectedFiles(filesArray);
-      
-      const newPreviews = filesArray.map(file => URL.createObjectURL(file));
-      setPreviews(newPreviews);
-      setMainImageIndex(0); // Reset to first image
-    }
-  };
-
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
@@ -126,27 +115,9 @@ function ProductsAdminPageContent() {
     const formElement = e.currentTarget;
 
     try {
-      if (selectedFiles.length === 0) {
-        throw new Error("Please select at least one image");
+      if (images.length === 0) {
+        throw new Error("Please add at least one photo");
       }
-
-      // 1. Upload files
-      const uploadFormData = new FormData();
-      selectedFiles.forEach(file => uploadFormData.append('files', file));
-      uploadFormData.append('folder', 'product');
-      
-      const uploadRes = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: uploadFormData,
-      });
-      
-      if (!uploadRes.ok) {
-        throw new Error("Failed to upload images");
-      }
-      
-      const uploadData = await uploadRes.json();
-      const imageUrls = uploadData.urls;
-      const mainImageUrl = imageUrls[mainImageIndex] || imageUrls[0];
 
       // 2. Submit Product
       const name = formData.get("name") as string;
@@ -194,8 +165,9 @@ function ProductsAdminPageContent() {
         visibleStatus,
         status,
         sourceInfo: (sourceName || sourceNumber || sourceAddress) ? { name: sourceName, number: sourceNumber, address: sourceAddress } : null,
-        imageUrl: mainImageUrl,
-        images: imageUrls,
+        imageUrl: images[0],
+        images,
+        videoUrl: videoUrl.trim() || null,
         categoryId,
         stock,
         variants: formattedVariations.length > 0 ? formattedVariations : null,
@@ -212,8 +184,8 @@ function ProductsAdminPageContent() {
       setDescription("");
       setVariations([]);
       setSpecifications([]);
-      setSelectedFiles([]);
-      setPreviews([]);
+      setImages([]);
+      setVideoUrl("");
       setOfferPrice("");
       setSourceName("");
       setSourceNumber("");
@@ -322,39 +294,7 @@ function ProductsAdminPageContent() {
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Product Images</label>
-            <input 
-              type="file" 
-              accept="image/*" 
-              multiple 
-              required
-              onChange={handleFileChange}
-              className="flex h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium hover:file:cursor-pointer" 
-            />
-            
-            {previews.length > 0 && (
-              <div className="mt-4">
-                <p className="text-xs text-muted-foreground mb-2">Select the main thumbnail image:</p>
-                <div className="flex flex-wrap gap-4">
-                  {previews.map((src, idx) => (
-                    <div 
-                      key={idx} 
-                      onClick={() => setMainImageIndex(idx)}
-                      className={`relative cursor-pointer rounded-lg overflow-hidden border-2 transition-all ${mainImageIndex === idx ? 'border-primary ring-2 ring-primary ring-offset-2' : 'border-transparent'}`}
-                    >
-                      <img src={src} alt={`preview-${idx}`} className="w-24 h-24 object-cover" />
-                      {mainImageIndex === idx && (
-                        <div className="absolute top-1 right-1 bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded">
-                          MAIN
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          <ProductMedia images={images} onImages={setImages} videoUrl={videoUrl} onVideo={setVideoUrl} />
 
           <div className="space-y-2">
             <label className="text-sm font-medium">Description</label>

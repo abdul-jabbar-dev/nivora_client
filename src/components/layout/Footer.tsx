@@ -6,25 +6,25 @@ import { Camera, Share2, MessageCircle } from "lucide-react";
 
 const FOOTER_SECTIONS = [
   {
-    title: "Shop",
+    title: "দোকান",
     links: [
-      { name: "Shop", href: "/shop" },
-      { name: "New Arrivals", href: "/shop?sort=newest" },
+      { name: "সব পণ্য", href: "/shop" },
+      { name: "নতুন পণ্য", href: "/shop?sort=newest" },
     ],
   },
   {
-    title: "Customer Care",
+    title: "সহায়তা",
     links: [
-      { name: "Contact", href: "/contact" },
-      { name: "Shipping", href: "/shipping" },
+      { name: "যোগাযোগ", href: "/contact" },
+      { name: "ডেলিভারি ও রিটার্ন", href: "/shipping" },
     ],
   },
   {
-    title: "Company",
+    title: "আমাদের কথা",
     links: [
-      { name: "About", href: "/about" },
-      { name: "Privacy", href: "/privacy-policy" },
-      { name: "Terms", href: "/terms" },
+      { name: "পরিচিতি", href: "/about" },
+      { name: "প্রাইভেসি", href: "/privacy-policy" },
+      { name: "শর্তাবলী", href: "/terms" },
     ],
   },
 ];

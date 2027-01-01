@@ -11,6 +11,7 @@ import { Trash2, ArrowLeft } from "lucide-react";
 
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
+import { ProductMedia } from "@/components/admin/ProductMedia";
 
 interface Category {
   id: string;
@@ -48,11 +49,9 @@ export default function EditProductPage() {
   const [variations, setVariations] = useState<{ type: string; options: { name: string; imageFile: File | null; image?: string }[] }[]>([]);
   const [specifications, setSpecifications] = useState<{ key: string; value: string }[]>([]);
 
-  // Images state
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>([]);
-  const [mainImageIndex, setMainImageIndex] = useState<number>(0);
-  const [existingImages, setExistingImages] = useState<string[]>([]);
+  // Images and video
+  const [images, setImages] = useState<string[]>([]);
+  const [videoUrl, setVideoUrl] = useState("");
 
   useEffect(() => {
     // Fetch categories
@@ -95,20 +94,9 @@ export default function EditProductPage() {
           if (data.specifications && Array.isArray(data.specifications)) {
             setSpecifications(data.specifications);
           }
-
-          if (data.images && Array.isArray(data.images) && data.images.length > 0) {
-            setExistingImages(data.images);
-            setPreviews(data.images); // Show existing images as previews initially
-            if (data.imageUrl) {
-              const idx = data.images.indexOf(data.imageUrl);
-              if (idx !== -1) setMainImageIndex(idx);
-            }
-          } else if (data.imageUrl) {
-             setExistingImages([data.imageUrl]);
-             setPreviews([data.imageUrl]);
-             setMainImageIndex(0);
-          }
-          
+          // The main photo goes first.
+          setImages([...new Set([data.imageUrl, ...(data.images || [])].filter(Boolean))] as string[]);
+          setVideoUrl(data.videoUrl || "");
           setInitialLoading(false);
         })
         .catch(err => {
@@ -165,17 +153,6 @@ export default function EditProductPage() {
     setSpecifications(specifications.filter((_, i) => i !== index));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const filesArray = Array.from(e.target.files);
-      setSelectedFiles(filesArray);
-      
-      const newPreviews = filesArray.map(file => URL.createObjectURL(file));
-      setPreviews(newPreviews); // Replaces existing images completely in UI
-      setMainImageIndex(0);
-    }
-  };
-
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
@@ -183,28 +160,7 @@ export default function EditProductPage() {
     setError(null);
     
     try {
-      let imageUrls = existingImages;
-      
-      // If new files are selected, upload them and override existing
-      if (selectedFiles.length > 0) {
-        const uploadFormData = new FormData();
-        selectedFiles.forEach(file => uploadFormData.append('files', file));
-        uploadFormData.append('folder', 'product');
-        
-        const uploadRes = await fetch("/api/admin/upload", {
-          method: "POST",
-          body: uploadFormData,
-        });
-        
-        if (!uploadRes.ok) {
-          throw new Error("Failed to upload new images");
-        }
-        
-        const uploadData = await uploadRes.json();
-        imageUrls = uploadData.urls;
-      }
-      
-      const mainImageUrl = imageUrls[mainImageIndex] || imageUrls[0] || "";
+      if (images.length === 0) throw new Error("Please add at least one photo");
 
       // Format variations JSON and upload variation images
       const formattedVariations = [];
@@ -246,8 +202,9 @@ export default function EditProductPage() {
         visibleStatus,
         status,
         sourceInfo: (sourceName || sourceNumber || sourceAddress) ? { name: sourceName, number: sourceNumber, address: sourceAddress } : null,
-        imageUrl: mainImageUrl,
-        images: imageUrls,
+        imageUrl: images[0],
+        images,
+        videoUrl: videoUrl.trim() || null,
         categoryId: categoryId || null,
         stock: parseInt(stock, 10) || 0,
         variants: formattedVariations.length > 0 ? formattedVariations : null,
@@ -382,39 +339,7 @@ export default function EditProductPage() {
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Product Images</label>
-            <p className="text-xs text-muted-foreground mb-2">Upload new images to completely replace the existing ones. Leave empty to keep existing.</p>
-            <input 
-              type="file" 
-              accept="image/*" 
-              multiple 
-              onChange={handleFileChange}
-              className="flex h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium hover:file:cursor-pointer" 
-            />
-            
-            {previews.length > 0 && (
-              <div className="mt-4">
-                <p className="text-xs text-muted-foreground mb-2">Select the main thumbnail image:</p>
-                <div className="flex flex-wrap gap-4">
-                  {previews.map((src, idx) => (
-                    <div 
-                      key={idx} 
-                      onClick={() => setMainImageIndex(idx)}
-                      className={`relative cursor-pointer rounded-lg overflow-hidden border-2 transition-all ${mainImageIndex === idx ? 'border-primary ring-2 ring-primary ring-offset-2' : 'border-transparent'}`}
-                    >
-                      <img src={src} alt={`preview-${idx}`} className="w-24 h-24 object-cover" />
-                      {mainImageIndex === idx && (
-                        <div className="absolute top-1 right-1 bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded">
-                          MAIN
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          <ProductMedia images={images} onImages={setImages} videoUrl={videoUrl} onVideo={setVideoUrl} />
 
           <div className="space-y-2">
             <label className="text-sm font-medium">Description</label>

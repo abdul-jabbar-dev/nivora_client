@@ -9,6 +9,8 @@ import { useVariantStore } from "@/store/useVariantStore";
 import { variantLabel } from "@/lib/variants";
 import { useWatchlistStore } from "@/store/useWatchlistStore";
 import { cn } from "@/lib/utils";
+import { useBuyNow } from "./useBuyNow";
+import { DELIVERY, whatsappUrl } from "@/lib/brand";
 
 interface PurchaseActionsProps {
   product: Product;
@@ -25,6 +27,7 @@ export function PurchaseActions({ product }: PurchaseActionsProps) {
   const chosen = useVariantStore((s) => s.chosen[product.id]);
   const { addItem: addWatchlist, removeItem: removeWatchlist, isInWatchlist } = useWatchlistStore();
   const inventory = product.stock ?? 0;
+  const buyNow = useBuyNow(product);
 
   useEffect(() => {
     setIsMounted(true);
@@ -87,11 +90,11 @@ export function PurchaseActions({ product }: PurchaseActionsProps) {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
           </span>
-          Out of Stock
+          স্টক শেষ
         </div>
         <div className="flex items-center gap-3">
           <Button disabled size="lg" className="flex-1 text-base h-14">
-            Out of Stock
+            স্টক শেষ
           </Button>
           <Button
             variant="outline"
@@ -133,7 +136,7 @@ export function PurchaseActions({ product }: PurchaseActionsProps) {
   const isUpcoming = product.status === "upcoming";
 
   return (
-    <div className="flex flex-col gap-6 mt-6 border-b border-border pb-8">
+    <div className="flex flex-col gap-4 mt-6">
       {/* Stock Status */}
       {!isUpcoming && (
         <div className="flex items-center gap-2 text-green-600 dark:text-green-500 font-medium text-sm">
@@ -141,8 +144,14 @@ export function PurchaseActions({ product }: PurchaseActionsProps) {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
           </span>
-          {inventory < 10 ? `Only ${inventory} left in stock` : "In Stock"}
+          {inventory < 10 ? `আর মাত্র ${inventory} টি আছে` : "স্টকে আছে"}
         </div>
+      )}
+
+      {!isUpcoming && (
+        <Button size="lg" className="h-14 w-full rounded-xl text-lg font-semibold shadow-lg" onClick={() => buyNow(variantLabel(product.variants, chosen), quantity)}>
+          এখনই অর্ডার করুন
+        </Button>
       )}
 
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
@@ -175,22 +184,23 @@ export function PurchaseActions({ product }: PurchaseActionsProps) {
             onClick={handleAddToCart}
             disabled={isAdding || isAdded || isUpcoming}
             size="lg"
-            className={`flex-1 h-14 text-base transition-all duration-300 ${
+            variant="outline"
+            className={`flex-1 h-14 text-base border-primary text-primary transition-all duration-300 ${
               isAdded && !isUpcoming ? "bg-green-600 hover:bg-green-700 text-white" : ""
             }`}
           >
             {isUpcoming ? (
               <span className="flex items-center gap-2">
-                Coming Soon
+                শিগগিরই আসছে
               </span>
             ) : isAdding ? (
               <span className="flex items-center gap-2">
                 <div className="w-4 h-4 border-2 border-background/30 border-t-background rounded-full animate-spin" />
-                Adding...
+                যোগ হচ্ছে...
               </span>
             ) : isAdded ? (
               <span className="flex items-center gap-2">
-                ✓ Added to Cart
+                ✓ কার্টে যোগ হয়েছে
               </span>
             ) : (
               <span className="flex items-center gap-2">
@@ -242,6 +252,26 @@ export function PurchaseActions({ product }: PurchaseActionsProps) {
           </Button>
         </div>
       </div>
+
+      <a
+        href={whatsappUrl(`আসসালামু আলাইকুম, "${product.name}" সম্পর্কে জানতে চাই।`)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex h-12 items-center justify-center rounded-xl bg-[#1f8f4d] font-semibold text-white"
+      >
+        WhatsApp-এ জিজ্ঞেস করুন
+      </a>
+
+      <dl className="grid grid-cols-2 divide-x divide-border rounded-2xl border border-border bg-paper py-3 text-center">
+        <div>
+          <dt className="text-xs text-muted-foreground">ঢাকা সিটির ভিতরে</dt>
+          <dd className="font-semibold">ডেলিভারি ৳{DELIVERY.sameday}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">ঢাকার বাইরে</dt>
+          <dd className="font-semibold">ডেলিভারি ৳{DELIVERY.nationwide}</dd>
+        </div>
+      </dl>
     </div>
   );
 }
