@@ -57,7 +57,7 @@ export function SpecialOffers() {
           <div className="flex gap-6 overflow-x-hidden">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="min-w-[280px] md:min-w-[320px] flex-shrink-0 animate-pulse">
-                <div className="aspect-[4/5] bg-muted rounded-lg mb-4" />
+                <div className="aspect-square bg-muted rounded-lg mb-4" />
                 <div className="h-4 bg-muted rounded w-1/3 mb-2" />
                 <div className="h-5 bg-muted rounded w-3/4" />
               </div>

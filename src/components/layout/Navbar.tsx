@@ -18,6 +18,7 @@ import {
   Loader2,
   ArrowRight,
   Folder,
+  Phone,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BRAND, telUrl } from "@/lib/brand";
@@ -588,7 +589,7 @@ export function Navbar({
 
             {/* Watchlist */}
             <a href={telUrl} aria-label="কল করুন" className="flex items-center gap-1.5 rounded-full bg-primary px-2.5 sm:px-3 py-2 text-xs font-semibold text-primary-foreground whitespace-nowrap">
-              📞<span className="hidden sm:inline">কল করুন</span>
+              <Phone className="h-4 w-4" /><span className="hidden sm:inline">কল করুন</span>
             </a>
             <Link
               href="/watchlist"

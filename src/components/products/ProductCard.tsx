@@ -48,7 +48,7 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
  
   return (
     <div className={cn("group flex flex-col gap-2.5 items-start w-full", className)}>
-      <div className="relative overflow-hidden rounded-xl bg-muted w-full aspect-[4/5]">
+      <div className="relative overflow-hidden rounded-xl bg-muted w-full aspect-square">
         <Link href={`/products/${product.slug || product.id}`} className="block relative w-full h-full">
           <Image
             src={product.imageUrl}

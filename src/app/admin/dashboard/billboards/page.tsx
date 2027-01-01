@@ -50,6 +50,7 @@ export default function BillboardsAdminPage() {
 
     const formData = new FormData(e.currentTarget);
     const title = formData.get("title") as string;
+    const subtitle = formData.get("subtitle") as string;
     const imageFile = formData.get("imageFile") as File;
     const link = formData.get("link") as string;
     const orderStr = formData.get("order") as string;
@@ -86,6 +87,7 @@ export default function BillboardsAdminPage() {
 
       await createBillboard({ 
         title, 
+        subtitle,
         imageUrl: finalImageUrl,
         link,
         order,
@@ -145,6 +147,17 @@ export default function BillboardsAdminPage() {
                 className="flex h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" 
                 placeholder="e.g. Summer Sale" 
               />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Line under the title (optional)</label>
+              <input
+                name="subtitle"
+                type="text"
+                maxLength={120}
+                className="flex h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                placeholder="e.g. সব ল্যাম্পে ছাড়, এই সপ্তাহে"
+              />
+              <p className="text-xs text-muted-foreground">Active billboards become the home page slider. A wide picture (1600×900) looks best.</p>
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Image File</label>

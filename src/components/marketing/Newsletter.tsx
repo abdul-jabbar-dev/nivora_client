@@ -34,10 +34,10 @@ export function Newsletter() {
             <Mail className="w-6 h-6" />
           </div>
           <h2 className="text-3xl font-bold tracking-tight mb-4">
-            Stay in the Loop
+            নতুন পণ্য ও অফারের খবর
           </h2>
           <p className="text-muted-foreground mb-8">
-            Get product drops, exclusive offers, and useful updates directly to your inbox.
+            ইমেইল দিন, নতুন কিছু এলে জানাব।
           </p>
           
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
@@ -46,7 +46,7 @@ export function Newsletter() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email address"
+              placeholder="আপনার ইমেইল"
               className="flex-1 rounded-md border border-border bg-background px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
               disabled={status === "loading" || status === "success"}
             />
@@ -55,22 +55,22 @@ export function Newsletter() {
               disabled={status === "loading" || status === "success"}
               className="min-w-[120px]"
             >
-              {(status === "idle" || status === "error") && "Subscribe"}
+              {(status === "idle" || status === "error") && "যোগ দিন"}
               {status === "loading" && <Loader2 className="w-4 h-4 animate-spin" />}
               {status === "success" && (
                 <>
                   <CheckCircle2 className="w-4 h-4 mr-2" />
-                  Subscribed
+                  যোগ হয়েছে
                 </>
               )}
             </Button>
           </form>
           {status === "error" && (
-            <p className="text-sm text-red-600 mt-4 font-medium">Could not subscribe. Please try again.</p>
+            <p className="text-sm text-red-600 mt-4 font-medium">যোগ করা যায়নি, আবার চেষ্টা করুন।</p>
           )}
           {status === "success" && (
             <p className="text-sm text-green-600 mt-4 font-medium">
-              Thank you for subscribing!
+              ধন্যবাদ!
             </p>
           )}
         </div>

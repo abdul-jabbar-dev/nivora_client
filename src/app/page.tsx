@@ -8,7 +8,8 @@ import { RequestProductBanner } from "@/components/marketing/RequestProductBanne
 import { HowToOrder } from "@/components/marketing/HowToOrder";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { BRAND } from "@/lib/brand";
-import { Container } from "@/components/ui/Container";
+import { CategoryTiles } from "@/components/categories/CategoryTiles";
+import { ContactBanner, PromiseStrip } from "@/components/marketing/WhyUs";
 
 export default function Home() {
   const siteUrl = getSiteUrl();
@@ -61,23 +62,14 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <Hero />
-      {/* What the shop promises */}
-      <section className="border-b border-border bg-paper py-6">
-        <Container>
-          <ul className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center text-sm font-semibold">
-            <li>💵 ক্যাশ অন ডেলিভারি</li>
-            <li>🚚 সারা বাংলাদেশে ডেলিভারি</li>
-            <li>↩️ ৭ দিনের রিটার্ন সুবিধা</li>
-            <li>📞 কল করে অর্ডার কনফার্ম</li>
-          </ul>
-        </Container>
-      </section>
+      <PromiseStrip />
+      <CategoryTiles />
+      <SpecialOffers />
       <Collection />
       <UpcomingProducts />
-
-      <SpecialOffers />
       <HowToOrder />
       <RequestProductBanner />
+      <ContactBanner />
 
       <Newsletter />
     </div>
