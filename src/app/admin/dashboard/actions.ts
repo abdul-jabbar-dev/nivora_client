@@ -327,3 +327,22 @@ export async function updateSiteSettings(data: any) {
   revalidatePath("/admin/dashboard/settings");
   return response.json();
 }
+
+export async function getWhatsappConfig() {
+  const response = await fetch(`${API_URL}/whatsapp-config`, { headers: await getAuthHeaders(), cache: "no-store" });
+  if (!response.ok) throw new Error("Failed to load the WhatsApp API settings");
+  return response.json();
+}
+
+export async function saveWhatsappConfig(data: Record<string, unknown>) {
+  const response = await fetch(`${API_URL}/whatsapp-config`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...(await getAuthHeaders()) },
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || "Failed to save the WhatsApp API settings");
+  }
+  return response.json();
+}

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { toast } from "sonner";
 import { ENV } from "@/lib/env";
 import { updateSiteSettings } from "../actions";
+import { WhatsappApiCard } from "./WhatsappApiCard";
 
 interface SiteSettings {
   facebookUrl: string;
@@ -14,6 +15,7 @@ interface SiteSettings {
   contactPhone: string;
   whatsapp: string;
   address: string;
+  whatsappManual: boolean;
 }
 
 export default function SiteSettingsPage() {
@@ -25,6 +27,7 @@ export default function SiteSettingsPage() {
     contactPhone: "",
     whatsapp: "",
     address: "",
+    whatsappManual: false,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
@@ -46,6 +49,7 @@ export default function SiteSettingsPage() {
           contactPhone: data.contactPhone || "",
           whatsapp: data.whatsapp || "",
           address: data.address || "",
+          whatsappManual: !!data.whatsappManual,
         });
       }
     } catch (error) {
@@ -171,6 +175,16 @@ export default function SiteSettingsPage() {
           </div>
         </div>
 
+        <div className="space-y-2">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={settings.whatsappManual} onChange={(e) => setSettings(prev => ({ ...prev, whatsappManual: e.target.checked }))} />
+            Use WhatsApp by hand (no API)
+          </label>
+          <p className="text-sm text-muted-foreground">
+            The API is switched off. After confirming an order, the customer&apos;s WhatsApp opens with the order written to the number above, and they press send.
+          </p>
+        </div>
+
         {/* Store Configurations */}
         <div className="space-y-4">
           <h3 className="text-lg font-medium border-b pb-2">Store Configuration</h3>
@@ -195,6 +209,8 @@ export default function SiteSettingsPage() {
           </Button>
         </div>
       </form>
+
+      {!settings.whatsappManual && <WhatsappApiCard />}
     </div>
   );
 }

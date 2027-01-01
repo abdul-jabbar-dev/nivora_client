@@ -1,5 +1,6 @@
 "use client";
 
+import { orderWhatsappLink } from "@/lib/whatsapp";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -37,6 +38,7 @@ export default function CheckoutPage() {
   const [isMounted, setIsMounted] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [whatsappLink, setWhatsappLink] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<'bkash' | 'cod'>('cod');
   const [shippingMethod, setShippingMethod] = useState<'sameday' | 'nationwide'>('sameday');
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
@@ -145,9 +147,22 @@ export default function CheckoutPage() {
         }))
       };
       
-      await api.post('/orders', orderPayload);
+      const placed: any = (await api.post('/orders', orderPayload)).data;
       
       setIsSuccess(true);
+      // Sending by hand: WhatsApp opens with the order written out.
+      if (siteSettings?.whatsappManual && siteSettings.whatsapp) {
+        const link = orderWhatsappLink(siteSettings.whatsapp, {
+          ...orderPayload,
+          id: placed?.id,
+          createdAt: placed?.createdAt,
+          total: placed?.total ?? total,
+          user: { firstName: formData.firstName, lastName: formData.lastName },
+          items: items.map(item => ({ product: item.product, quantity: item.quantity, price: item.product.offerPrice ?? item.product.price })),
+        });
+        setWhatsappLink(link);
+        window.location.href = link;
+      }
       clearCart();
     } catch (err) {
       console.error('Checkout failed', err);
@@ -174,6 +189,11 @@ export default function CheckoutPage() {
             Order #ORD-{Math.floor(Math.random() * 1000000).toString().padStart(6, '0')}
           </p>
           <div>
+            {whatsappLink && (
+              <a href={whatsappLink} className="block mb-4">
+                <Button size="lg" className="h-14 px-8 text-base">Send order on WhatsApp</Button>
+              </a>
+            )}
             <Link href="/orders">
               <Button size="lg" className="h-14 px-8 text-base">
                 View Order Status
