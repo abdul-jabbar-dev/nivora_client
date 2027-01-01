@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | NIVORA",
+  title: "Privacy Policy | নিত্যায়ন",
   description:
-    "Read the Privacy Policy for NIVORA to understand how we collect, use, and safeguard your personal information.",
+    "Read the Privacy Policy for নিত্যায়ন to understand how we collect, use, and safeguard your personal information.",
   alternates: {
     canonical: "/privacy-policy",
   },
@@ -22,7 +22,7 @@ export default function PrivacyPolicyPage() {
 
             <h2 className="text-2xl font-semibold text-foreground mt-8">Introduction</h2>
             <p>
-              Welcome to Nivora. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website, make purchases, or use our services. Please read this Privacy Policy carefully. By using our website, you agree to the collection and use of information in accordance with this policy.
+              Welcome to Nityayon. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website, make purchases, or use our services. Please read this Privacy Policy carefully. By using our website, you agree to the collection and use of information in accordance with this policy.
             </p>
 
             <h2 className="text-2xl font-semibold text-foreground mt-8">Information We Collect</h2>
@@ -47,10 +47,10 @@ export default function PrivacyPolicyPage() {
 
             <h4 className="text-lg font-medium text-foreground mt-4">Facebook Login / Meta OAuth</h4>
             <p>
-              Users may sign in using their Facebook account. When you authorize Facebook Login, Nivora may receive information permitted by the Facebook authorization flow, such as your name, email address, profile information, and Facebook account identifier where available. 
+              Users may sign in using their Facebook account. When you authorize Facebook Login, Nityayon may receive information permitted by the Facebook authorization flow, such as your name, email address, profile information, and Facebook account identifier where available. 
             </p>
             <p>
-              This information is used exclusively for authentication, account creation, account management, and providing the website's services. <strong>Nivora does not sell Facebook user data.</strong> You can revoke Nivora's access at any time through your Facebook account settings.
+              This information is used exclusively for authentication, account creation, account management, and providing the website's services. <strong>Nityayon does not sell Facebook user data.</strong> You can revoke Nivora's access at any time through your Facebook account settings.
             </p>
 
             <h4 className="text-lg font-medium text-foreground mt-4">Google Login</h4>

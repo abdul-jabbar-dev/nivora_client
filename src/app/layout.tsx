@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { Navbar } from "@/components/layout/Navbar";
@@ -9,8 +9,10 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { ENV } from "@/lib/env";
 
 import { getSiteUrl } from "@/lib/siteUrl";
+import { BRAND } from "@/lib/brand";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const font = Hind_Siliguri({ subsets: ["bengali", "latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" });
+const title = `${BRAND.name} — রিচার্জেবল LED ল্যাম্প ও হোম এসেনশিয়ালস | ক্যাশ অন ডেলিভারি`;
 
 const siteUrl = getSiteUrl();
 
@@ -18,45 +20,32 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#ffffff",
+  themeColor: "#faf3e7",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Online Shopping in Bangladesh | Electronics, Gadgets & More | NIVORA",
-    template: "%s | NIVORA",
+    default: title,
+    template: `%s | ${BRAND.name}`,
   },
-  description:
-    "Shop electronics, gadgets, accessories and unique products online in Bangladesh. Enjoy affordable prices, fast nationwide delivery and trusted service from NIVORA.",
-  keywords: [
-    "online shopping in Bangladesh",
-    "online shop Bangladesh",
-    "online store Bangladesh",
-    "online shopping BD",
-    "buy products online Bangladesh",
-    "electronics online Bangladesh",
-    "gadgets online Bangladesh",
-    "accessories online Bangladesh",
-    "affordable products Bangladesh",
-  ],
+  description: BRAND.description,
+  keywords: ["নিত্যায়ন", "Nityayon", "রিচার্জেবল LED ল্যাম্প", "টেবিল ল্যাম্প", "অ্যালার্ম ঘড়ি", "ক্যাশ অন ডেলিভারি"],
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "bn_BD",
     url: siteUrl,
-    siteName: "NIVORA",
-    title: "Online Shopping in Bangladesh | Electronics, Gadgets & More | NIVORA",
-    description:
-      "Shop electronics, gadgets, accessories and unique products online in Bangladesh. Enjoy affordable prices, fast nationwide delivery and trusted service from NIVORA.",
+    siteName: BRAND.name,
+    title,
+    description: BRAND.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Online Shopping in Bangladesh | Electronics, Gadgets & More | NIVORA",
-    description:
-      "Shop electronics, gadgets, accessories and unique products online in Bangladesh. Enjoy affordable prices, fast nationwide delivery and trusted service from NIVORA.",
+    title,
+    description: BRAND.description,
   },
   robots: {
     index: true,
@@ -70,7 +59,7 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/icon.svg",
+    icon: "/icon.png",
   },
 };
 
@@ -107,8 +96,8 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="en">
-      <body className={`${inter.variable} font-sans antialiased`}>
+    <html lang="bn">
+      <body className={`${font.variable} font-sans antialiased`}>
         <Providers>
           <div className="flex min-h-screen flex-col">
             <Navbar navCategories={navCategories} allCategories={allCategories} siteSettings={siteSettings} />

@@ -46,7 +46,7 @@ export function PurchaseActions({ product }: PurchaseActionsProps) {
       try {
         await navigator.share({
           title: product.name,
-          text: `Check out ${product.name} on NIVORA`,
+          text: `Check out ${product.name} on নিত্যায়ন`,
           url: url,
         });
         return;
@@ -195,7 +195,7 @@ export function PurchaseActions({ product }: PurchaseActionsProps) {
             ) : (
               <span className="flex items-center gap-2">
                 <ShoppingBag className="w-5 h-5" />
-                Add to Cart
+                কার্টে যোগ করুন
               </span>
             )}
           </Button>

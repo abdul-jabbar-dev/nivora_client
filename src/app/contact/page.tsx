@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND } from "@/lib/brand";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { Mail, Phone, MapPin } from "lucide-react";
@@ -15,7 +16,10 @@ export default function ContactPage() {
       .then(setSettings)
       .catch(() => {});
   }, []);
-  const { contactEmail, contactPhone, address, whatsapp } = settings;
+  // What the admin has saved, otherwise the shop's own number.
+  const { contactEmail, address } = settings;
+  const contactPhone = settings.contactPhone || BRAND.phone;
+  const whatsapp = settings.whatsapp || BRAND.phoneIntl;
   const whatsappNumber = whatsapp?.replace(/[^0-9]/g, "");
 
   // The message is sent from the visitor's own WhatsApp or email app.

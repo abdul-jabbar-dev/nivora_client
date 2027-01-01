@@ -6,42 +6,26 @@ import Link from "next/link";
 import { useCartStore } from "@/store/useCartStore";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
-import { ChevronRight, ShieldCheck, CreditCard } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { authHeader } from "@/lib/authHeader";
+import { BRAND, DELIVERY, orderWhatsAppUrl, telUrl } from "@/lib/brand";
 import { ENV } from "@/lib/env";
 
-const api = {
-  get: async (url: string) => fetch(`${ENV.NEXT_PUBLIC_API_URL}${url}`, { headers: { Authorization: `Bearer ${(useAuthStore.getState().session as any)?.access_token}` } }).then(async r => { if (!r.ok) throw await r.json(); return r.json().then(data => ({ data })); }),
-  post: async (url: string, data: any) => fetch(`${ENV.NEXT_PUBLIC_API_URL}${url}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${(useAuthStore.getState().session as any)?.access_token}` }, body: JSON.stringify(data) }).then(async r => { if (!r.ok) throw await r.json(); return r.json().then(data => ({ data })); }),
-  patch: async (url: string, data: any) => fetch(`${ENV.NEXT_PUBLIC_API_URL}${url}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${(useAuthStore.getState().session as any)?.access_token}` }, body: JSON.stringify(data) }).then(async r => { if (!r.ok) throw await r.json(); return r.json().then(data => ({ data })); })
-};
-
 export default function CheckoutPage() {
-  const router = useRouter();
   const { items, getCartTotal, clearCart } = useCartStore();
   const { user, session } = useAuthStore();
   
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
+    customerName: '',
     address: '',
-    city: '',
-    zip: '',
-    landmark: '',
-    phoneNumber: '',
-    bkashNumber: '',
-    trxId: ''
+    phoneNumber: ''
   });
   const [isMounted, setIsMounted] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [orderNumber, setOrderNumber] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'bkash' | 'cod'>('cod');
+  const [error, setError] = useState('');
+  const [order, setOrder] = useState<{ ref: string; whatsapp: string } | null>(null);
   const [shippingMethod, setShippingMethod] = useState<'sameday' | 'nationwide'>('sameday');
-  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
-  const [siteSettings, setSiteSettings] = useState<any>(null);
+  const [freeFrom, setFreeFrom] = useState(0);
 
   useEffect(() => {
     setIsMounted(true);
@@ -49,7 +33,7 @@ export default function CheckoutPage() {
       try {
         const response = await fetch(`${ENV.NEXT_PUBLIC_API_URL}/site-settings`);
         if (response.ok) {
-          setSiteSettings(await response.json());
+          setFreeFrom((await response.json())?.freeShippingThreshold || 0);
         }
       } catch (err) {
         console.error('Failed to fetch site settings', err);
@@ -58,128 +42,110 @@ export default function CheckoutPage() {
     fetchSiteSettings();
   }, []);
 
+  // A logged-in customer does not type the same things again.
   useEffect(() => {
-    const fetchProfile = async () => {
-      if (!session) {
-        setIsLoadingProfile(false);
-        return;
-      }
-      
-      try {
-        const response = await api.get('/users/profile');
-        const profile = response.data;
-        if (profile) {
-          setFormData(prev => ({
-            ...prev,
-            firstName: profile.firstName || '',
-            lastName: profile.lastName || '',
-            address: profile.address || '',
-            city: profile.city || '',
-            zip: profile.zip || '',
-            landmark: profile.landmark || '',
-            phoneNumber: profile.phoneNumber || ''
-          }));
-        }
-      } catch (err) {
-        console.error('Failed to fetch profile', err);
-      } finally {
-        setIsLoadingProfile(false);
-      }
-    };
-    
-    if (isMounted) {
-      fetchProfile();
-    }
-  }, [session, isMounted]);
+    if (!session) return;
+    authHeader()
+      .then((headers) => fetch(`${ENV.NEXT_PUBLIC_API_URL}/users/profile`, { headers }))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((profile) => {
+        if (!profile) return;
+        setFormData((prev) => ({
+          customerName: prev.customerName || [profile.firstName, profile.lastName].filter(Boolean).join(' '),
+          phoneNumber: prev.phoneNumber || profile.phoneNumber || '',
+          address: prev.address || profile.address || '',
+        }));
+      })
+      .catch((err) => console.error('Failed to fetch profile', err));
+  }, [session]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
     setFormData(prev => ({ ...prev, [id]: value }));
   };
 
   const subtotal = getCartTotal();
-  let shipping = shippingMethod === 'sameday' ? 70 : 130;
-  if (siteSettings?.freeShippingThreshold > 0 && subtotal >= siteSettings.freeShippingThreshold) {
-    shipping = 0;
-  }
+  const shipping = freeFrom > 0 && subtotal >= freeFrom ? 0 : DELIVERY[shippingMethod];
   const total = subtotal + shipping;
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!session) {
-      // If no user logged in, redirect to login
-      router.push('/login?redirect=/checkout');
-      return;
-    }
-    
+    setError('');
     setIsProcessing(true);
-    
+    // Opened during the click, or the browser blocks it after the wait.
+    const chat = window.open('', '_blank');
+
     try {
-      // First update profile with the new address if they changed it
-      await api.patch('/users/profile', {
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        address: formData.address,
-        city: formData.city,
-        zip: formData.zip,
-        landmark: formData.landmark,
-        phoneNumber: formData.phoneNumber
+      const response = await fetch(`${ENV.NEXT_PUBLIC_API_URL}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
+        body: JSON.stringify({
+          ...formData,
+          paymentMethod: 'cod',
+          shippingMethod,
+          items: items.map(item => ({
+            productId: item.product.id,
+            variant: item.variant,
+            quantity: item.quantity
+          })),
+        }),
       });
-      
-      // Then create the order
-      const orderPayload = {
-        address: formData.address,
-        city: formData.city,
-        zip: formData.zip,
-        landmark: formData.landmark,
-        phoneNumber: formData.phoneNumber,
-        paymentMethod,
-        shippingMethod,
-        bkashNumber: formData.bkashNumber,
-        trxId: formData.trxId,
-        items: items.map(item => ({
-          productId: item.product.id,
+      const created = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(response.status === 429 ? 'অল্প সময়ে অনেক অর্ডার হয়েছে, একটু পরে চেষ্টা করুন বা কল করুন।' : created.message || '');
+      }
+
+      const ref = `NTY-${created.id.slice(-6).toUpperCase()}`;
+      const whatsapp = orderWhatsAppUrl({
+        ref,
+        name: created.customerName,
+        phone: created.phoneNumber,
+        address: created.address,
+        area: shippingMethod === 'sameday' ? 'ঢাকা সিটির ভিতরে' : 'ঢাকার বাইরে',
+        lines: items.map(item => ({
+          name: item.product.name,
           variant: item.variant,
-          quantity: item.quantity
-        }))
-      };
-      
-      const created = await api.post('/orders', orderPayload);
-      setOrderNumber(`ORD-${created.data.id.slice(-6).toUpperCase()}`);
-      
-      setIsSuccess(true);
+          quantity: item.quantity,
+          price: item.product.offerPrice ?? item.product.price,
+        })),
+        delivery: created.total - subtotal,
+        total: created.total,
+      });
+      if (chat) chat.location.href = whatsapp;
+      setOrder({ ref, whatsapp });
       clearCart();
     } catch (err) {
+      chat?.close();
       console.error('Checkout failed', err);
-      alert((err as any)?.message || 'Checkout failed. Please try again.');
+      setError((err as Error).message || 'অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন অথবা কল করুন।');
     } finally {
       setIsProcessing(false);
     }
   };
 
+  const field = 'w-full rounded-xl border border-border bg-background px-4 py-3 text-base outline-none focus:ring-2 focus:ring-glow';
+
   if (!isMounted) return null;
 
-  if (isSuccess) {
+  if (order) {
     return (
-      <div className="min-h-screen bg-background pt-32 pb-20">
-        <Container className="max-w-3xl text-center">
-          <div className="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-8">
-            <ShieldCheck className="w-12 h-12" />
-          </div>
-          <h1 className="text-4xl font-bold tracking-tight mb-4">Order Confirmed!</h1>
-          <p className="text-xl text-muted-foreground mb-8">
-            Thank you for your purchase. We've received your order and will contact you to confirm delivery.
-          </p>
-          <p className="font-mono text-sm text-muted-foreground bg-muted p-4 rounded-lg inline-block mb-12">
-            Order #{orderNumber}
-          </p>
-          <div>
-            <Link href="/orders">
-              <Button size="lg" className="h-14 px-8 text-base">
-                View Order Status
-              </Button>
-            </Link>
+      <div className="min-h-screen pt-28 pb-20">
+        <Container className="max-w-xl text-center">
+          <div className="rounded-3xl bg-paper border border-border shadow-xl p-8">
+            <h1 className="text-2xl font-bold mb-3">❤️ ধন্যবাদ! আমাদের ওপর আস্থা রাখার জন্য</h1>
+            <p className="inline-block rounded-lg bg-muted px-4 py-2 font-semibold mb-4">Order ID: {order.ref}</p>
+            <p className="mb-4">📦 অর্ডারটি আমরা পেয়ে গেছি! আপনার প্রোডাক্ট এখন দোরগোড়ায় পৌঁছানোর পথে।</p>
+            <ul className="mx-auto mb-6 inline-block text-left space-y-1">
+              <li>✅ আপনার অর্ডার রেকর্ড করা হয়েছে</li>
+              <li>📞 আমাদের টিম শীঘ্রই কল করে কনফার্ম করবে</li>
+              <li>🚚 কনফার্মের পর ডেলিভারি শুরু হবে</li>
+              <li>💵 পেমেন্ট — হাতে পেয়ে ক্যাশ অন ডেলিভারি</li>
+            </ul>
+            <a href={order.whatsapp} target="_blank" rel="noopener noreferrer" className="block rounded-full bg-[#1f8f4d] px-6 py-3 font-semibold text-white mb-3">
+              WhatsApp-এ অর্ডারের কপি পাঠান
+            </a>
+            <Link href="/shop" className="block rounded-full bg-glow px-6 py-3 font-semibold text-[#20150a]">আরেকটা অর্ডার করুন</Link>
+            {user && <Link href="/orders" className="mt-4 inline-block underline">আমার অর্ডার দেখুন</Link>}
           </div>
         </Container>
       </div>
@@ -188,272 +154,79 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-background pt-32 pb-20">
+      <div className="min-h-screen pt-32 pb-20">
         <Container className="max-w-xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight mb-4">Checkout</h1>
-          <p className="text-muted-foreground mb-8">Your cart is empty. Add some items before proceeding to checkout.</p>
-          <Link href="/shop">
-            <Button size="lg">Return to Shop</Button>
-          </Link>
+          <h1 className="text-3xl font-bold mb-4">আপনার কার্ট খালি</h1>
+          <p className="text-muted-foreground mb-8">অর্ডার করতে আগে কার্টে পণ্য যোগ করুন।</p>
+          <Link href="/shop"><Button size="lg">পণ্য দেখুন</Button></Link>
         </Container>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-muted/30 pt-24 sm:pt-32 pb-16 sm:pb-20">
-      <Container>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-6 sm:mb-8">
-          <Link href="/shop" className="hover:text-foreground transition-colors">Shop</Link>
-          <ChevronRight className="w-4 h-4" />
-          <span className="text-foreground font-medium">Checkout</span>
+    <div className="min-h-screen pt-24 sm:pt-32 pb-16">
+      <Container className="max-w-2xl">
+        <div className="text-center mb-6">
+          <p className="text-sm font-semibold text-coral">অর্ডার ফর্ম</p>
+          <h1 className="text-3xl font-bold text-primary">মাত্র ৩০ সেকেন্ডে অর্ডার করুন</h1>
+          <p className="text-muted-foreground">নাম, ঠিকানা আর নাম্বার দিন — বাকিটা আমরা সামলে নেব। কল করে কনফার্ম করা হবে।</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
-          
-          {/* Left Column - Form */}
-          <div className="lg:col-span-7 xl:col-span-8 bg-background p-4 sm:p-6 md:p-8 rounded-2xl shadow-sm border border-border order-2 lg:order-1">
-            <h2 className="text-xl sm:text-2xl font-bold mb-6">Contact Information</h2>
-            
-            <form onSubmit={handleCheckout} className="space-y-8">
-              <div className="space-y-4">
-                <div className="grid gap-2">
-                  <label htmlFor="email" className="text-sm font-medium">Email address</label>
-                  {isLoadingProfile ? (
-                    <Skeleton className="h-12 w-full rounded-md" />
-                  ) : (
-                    <input value={user?.email || ''} disabled type="email" id="email" className="flex h-12 w-full rounded-md border border-border bg-muted px-3 py-2 text-base sm:text-sm ring-offset-background disabled:cursor-not-allowed disabled:opacity-50" placeholder="you@example.com" />
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h2 className="text-xl sm:text-2xl font-bold mb-6">Shipping Address</h2>
-                {isLoadingProfile ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="grid gap-2"><Skeleton className="h-4 w-20" /><Skeleton className="h-12 w-full rounded-md" /></div>
-                    <div className="grid gap-2"><Skeleton className="h-4 w-20" /><Skeleton className="h-12 w-full rounded-md" /></div>
-                    <div className="grid gap-2 md:col-span-2"><Skeleton className="h-4 w-20" /><Skeleton className="h-12 w-full rounded-md" /></div>
-                    <div className="grid gap-2"><Skeleton className="h-4 w-32" /><Skeleton className="h-12 w-full rounded-md" /></div>
-                    <div className="grid gap-2"><Skeleton className="h-4 w-24" /><Skeleton className="h-12 w-full rounded-md" /></div>
-                    <div className="grid gap-2"><Skeleton className="h-4 w-16" /><Skeleton className="h-12 w-full rounded-md" /></div>
-                    <div className="grid gap-2"><Skeleton className="h-4 w-24" /><Skeleton className="h-12 w-full rounded-md" /></div>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="grid gap-2">
-                      <label htmlFor="firstName" className="text-sm font-medium">First name</label>
-                      <input required value={formData.firstName} onChange={handleChange} type="text" id="firstName" className="flex h-12 w-full rounded-md border border-border bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
-                    </div>
-                    <div className="grid gap-2">
-                      <label htmlFor="lastName" className="text-sm font-medium">Last name</label>
-                      <input required value={formData.lastName} onChange={handleChange} type="text" id="lastName" className="flex h-12 w-full rounded-md border border-border bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
-                    </div>
-                    <div className="grid gap-2 md:col-span-2">
-                      <label htmlFor="address" className="text-sm font-medium">Address</label>
-                      <input required value={formData.address} onChange={handleChange} type="text" id="address" className="flex h-12 w-full rounded-md border border-border bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
-                    </div>
-                    <div className="grid gap-2">
-                      <label htmlFor="landmark" className="text-sm font-medium">Landmark (Optional)</label>
-                      <input value={formData.landmark} onChange={handleChange} type="text" id="landmark" placeholder="e.g. Near the big banyan tree" className="flex h-12 w-full rounded-md border border-border bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
-                    </div>
-                    <div className="grid gap-2">
-                      <label htmlFor="phoneNumber" className="text-sm font-medium">Phone Number</label>
-                      <input required value={formData.phoneNumber} onChange={handleChange} type="tel" id="phoneNumber" placeholder="01XXXXXXXXX" className="flex h-12 w-full rounded-md border border-border bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
-                    </div>
-                    <div className="grid gap-2">
-                      <label htmlFor="city" className="text-sm font-medium">City</label>
-                      <input required value={formData.city} onChange={handleChange} type="text" id="city" className="flex h-12 w-full rounded-md border border-border bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
-                    </div>
-                    <div className="grid gap-2">
-                      <label htmlFor="zip" className="text-sm font-medium">Postal code</label>
-                      <input required value={formData.zip} onChange={handleChange} type="text" id="zip" className="flex h-12 w-full rounded-md border border-border bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <h2 className="text-2xl font-bold mb-6">Shipping Method</h2>
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <label className={`block border rounded-lg p-4 cursor-pointer transition-colors ${shippingMethod === 'sameday' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border bg-background hover:bg-muted/50'}`}>
-                    <div className="flex items-start gap-3">
-                      <input 
-                        type="radio" 
-                        name="shippingMethod" 
-                        value="sameday" 
-                        checked={shippingMethod === 'sameday'} 
-                        onChange={() => setShippingMethod('sameday')}
-                        className="w-4 h-4 mt-1 accent-primary"
-                      />
-                      <div className="flex-1">
-                        <span className="font-semibold text-base flex items-center justify-between">
-                          Inside Dhaka
-                          <span>৳70</span>
-                        </span>
-                        <p className="text-sm text-muted-foreground mt-1">Steadfast Same-Day Delivery (Order before 11:00 AM)</p>
-                      </div>
-                    </div>
-                  </label>
-
-                  <label className={`block border rounded-lg p-4 cursor-pointer transition-colors ${shippingMethod === 'nationwide' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border bg-background hover:bg-muted/50'}`}>
-                    <div className="flex items-start gap-3">
-                      <input 
-                        type="radio" 
-                        name="shippingMethod" 
-                        value="nationwide" 
-                        checked={shippingMethod === 'nationwide'} 
-                        onChange={() => setShippingMethod('nationwide')}
-                        className="w-4 h-4 mt-1 accent-primary"
-                      />
-                      <div className="flex-1">
-                        <span className="font-semibold text-base flex items-center justify-between">
-                          Outside Dhaka
-                          <span>৳130</span>
-                        </span>
-                        <p className="text-sm text-muted-foreground mt-1">Steadfast Nationwide Delivery (24-48 hours)</p>
-                      </div>
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <h2 className="text-2xl font-bold mb-6">Payment Method</h2>
-                
-                <div className="space-y-4">
-                  {/* bKash Option */}
-                  <label className={`block border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'bkash' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border bg-background hover:bg-muted/50'}`}>
-                    <div className="flex items-center gap-3">
-                      <input 
-                        type="radio" 
-                        name="paymentMethod" 
-                        value="bkash" 
-                        checked={paymentMethod === 'bkash'} 
-                        onChange={() => setPaymentMethod('bkash')}
-                        className="w-4 h-4 accent-primary"
-                      />
-                      <span className="font-semibold text-base">bKash (Send Money Personal)</span>
-                    </div>
-                    
-                    {paymentMethod === 'bkash' && (
-                      <div className="mt-4 pt-4 border-t border-border space-y-4 animate-in slide-in-from-top-2">
-                        <div className="bg-pink-500/10 text-pink-600 p-3 rounded-md text-sm">
-                          <p className="font-medium mb-1">bKash Personal Number:</p>
-                          <p className="text-lg font-bold tracking-wider">{siteSettings?.bkashNumber || '01733941913'}</p>
-                        </div>
-                        <div className="grid gap-2">
-                          <label htmlFor="bkashNumber" className="text-sm font-medium">Your bKash Number</label>
-                          <input required={paymentMethod === 'bkash'} value={formData.bkashNumber} onChange={handleChange} type="text" id="bkashNumber" placeholder="01XXXXXXXXX" className="flex h-12 w-full rounded-md border border-border bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
-                        </div>
-                        <div className="grid gap-2">
-                          <label htmlFor="trxId" className="text-sm font-medium">Transaction ID (TrxID)</label>
-                          <input required={paymentMethod === 'bkash'} value={formData.trxId} onChange={handleChange} type="text" id="trxId" placeholder="e.g. 8NX9QA5V" className="flex h-12 w-full rounded-md border border-border bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
-                        </div>
-                      </div>
-                    )}
-                  </label>
-
-                  {/* Cash on Delivery Option */}
-                  <label className={`block border rounded-lg p-4 cursor-pointer transition-colors ${paymentMethod === 'cod' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border bg-background hover:bg-muted/50'}`}>
-                    <div className="flex items-center gap-3">
-                      <input 
-                        type="radio" 
-                        name="paymentMethod" 
-                        value="cod" 
-                        checked={paymentMethod === 'cod'} 
-                        onChange={() => setPaymentMethod('cod')}
-                        className="w-4 h-4 accent-primary"
-                      />
-                      <span className="font-semibold text-base">Cash on Delivery (COD)</span>
-                    </div>
-                    
-                    {paymentMethod === 'cod' && (
-                      <div className="mt-4 pt-4 border-t border-border animate-in slide-in-from-top-2">
-                        <p className="text-sm text-muted-foreground">
-                          You will pay the delivery agent in cash when your order arrives.
-                        </p>
-                      </div>
-                    )}
-                  </label>
-                </div>
-              </div>
-
-              <Button 
-                type="submit" 
-                size="lg" 
-                className="w-full h-14 text-base sm:text-lg mt-8"
-                disabled={isProcessing}
-              >
-                {isProcessing ? (
-                  <span className="flex items-center gap-2">
-                    <div className="w-5 h-5 border-2 border-background/30 border-t-background rounded-full animate-spin" />
-                    Processing Order...
+        <form onSubmit={handleCheckout} className="rounded-3xl bg-paper border border-border shadow-xl p-5 sm:p-9 space-y-5">
+          <div>
+            <p className="font-semibold mb-2">আপনার অর্ডার</p>
+            <ul className="space-y-3">
+              {items.map((item) => (
+                <li key={item.id} className="flex items-center gap-3">
+                  <Image src={item.product.imageUrl} alt="" width={56} height={56} className="h-14 w-14 rounded-lg object-cover border border-border" />
+                  <span className="flex-1 text-sm">
+                    {item.product.name} × {item.quantity}
+                    {item.variant && <span className="block text-xs text-muted-foreground">{item.variant}</span>}
                   </span>
-                ) : (
-                  paymentMethod === 'bkash' ? `Confirm Order & Pay ৳${total.toFixed(2)}` : 'Confirm Order'
-                )}
-              </Button>
-            </form>
+                  <span className="font-semibold">৳{(item.product.offerPrice ?? item.product.price) * item.quantity}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Right Column - Order Summary */}
-          <div className="lg:col-span-5 xl:col-span-4 bg-background p-4 sm:p-6 md:p-8 rounded-2xl shadow-sm border border-border lg:sticky lg:top-24 order-1 lg:order-2">
-            <h2 className="text-lg sm:text-xl font-bold mb-4 sm:mb-6">Order Summary</h2>
-            
-            <div className="space-y-4 mb-6 max-h-[400px] overflow-y-auto pr-2">
-              {items.map((item) => (
-                <div key={item.id} className="flex gap-4">
-                  <div className="relative w-16 h-16 rounded-md bg-muted overflow-hidden shrink-0 border border-border">
-                    <Image
-                      src={item.product.imageUrl}
-                      alt={item.product.name}
-                      fill
-                      className="object-cover"
-                    />
-                    <div className="absolute -top-2 -right-2 w-5 h-5 bg-foreground text-background rounded-full flex items-center justify-center text-[10px] font-bold z-10">
-                      {item.quantity}
-                    </div>
-                  </div>
-                  <div className="flex-1 flex flex-col justify-center">
-                    <h3 className="font-medium text-sm line-clamp-1">{item.product.name}</h3>
-                    {item.variant && (
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {item.variant}
-                      </p>
-                    )}
-                  </div>
-                  <div className="font-medium text-sm flex items-center">
-                    ৳{((item.product.offerPrice ?? item.product.price) * item.quantity).toFixed(2)}
-                  </div>
-                </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-semibold">আপনার নাম
+              <input id="customerName" required maxLength={100} autoComplete="name" value={formData.customerName} onChange={handleChange} className={`mt-1 ${field}`} />
+            </label>
+            <label className="block text-sm font-semibold">মোবাইল নাম্বার
+              <input id="phoneNumber" required type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={formData.phoneNumber} onChange={handleChange} className={`mt-1 ${field}`} />
+            </label>
+          </div>
+          <label className="block text-sm font-semibold">সম্পূর্ণ ঠিকানা
+            <textarea id="address" required rows={3} maxLength={500} autoComplete="street-address" value={formData.address} onChange={handleChange} className={`mt-1 ${field}`} />
+          </label>
+
+          <fieldset>
+            <legend className="text-sm font-semibold mb-2">ডেলিভারি এলাকা</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {([['sameday', 'ঢাকা সিটির ভিতরে (৳৭০)'], ['nationwide', 'ঢাকার বাইরে (৳১২০)']] as const).map(([value, label]) => (
+                <label key={value} className={`flex items-center gap-2 rounded-xl border p-3 cursor-pointer ${shippingMethod === value ? 'border-glow ring-1 ring-glow' : 'border-border'}`}>
+                  <input type="radio" name="shippingMethod" checked={shippingMethod === value} onChange={() => setShippingMethod(value)} className="accent-primary" />
+                  {label}
+                </label>
               ))}
             </div>
+          </fieldset>
 
-            <div className="space-y-3 pt-6 border-t border-border text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span className="font-medium">৳{subtotal.toFixed(2)}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Shipping (Steadfast)</span>
-                <span className="font-medium">{shipping === 0 ? 'Free' : `৳${shipping.toFixed(2)}`}</span>
-              </div>
-              </div>
+          <dl className="space-y-1 border-t border-border pt-4">
+            <div className="flex justify-between"><dt>প্রোডাক্ট মূল্য</dt><dd>৳{subtotal}</dd></div>
+            <div className="flex justify-between"><dt>ডেলিভারি চার্জ</dt><dd>{shipping === 0 ? 'ফ্রি' : `৳${shipping}`}</dd></div>
+            <div className="flex justify-between text-xl font-bold text-primary"><dt>সর্বমোট</dt><dd>৳{total}</dd></div>
+          </dl>
 
-            <div className="flex items-center justify-between pt-6 mt-6 border-t border-border">
-              <span className="text-lg font-bold">Total</span>
-              <span className="text-2xl font-bold">৳{total.toFixed(2)}</span>
-            </div>
-            
-            <div className="mt-8 flex items-start gap-3 bg-muted/50 p-4 rounded-lg text-sm text-muted-foreground">
-              <ShieldCheck className="w-5 h-5 text-green-600 shrink-0" />
-              <p>Your payment information is processed securely. We do not store credit card details nor have access to your credit card information.</p>
-            </div>
-          </div>
+          {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error} <a href={telUrl} className="underline">{BRAND.phone}</a></p>}
 
-        </div>
+          <button type="submit" disabled={isProcessing} className="w-full rounded-full bg-glow py-4 text-lg font-bold text-[#20150a] disabled:opacity-60">
+            {isProcessing ? 'পাঠানো হচ্ছে...' : '✅ অর্ডার কনফার্ম করুন'}
+          </button>
+          <p className="text-center text-xs text-muted-foreground">অর্ডার দিলে আমাদের টিম কল করে কনফার্ম করবে। পেমেন্ট — শুধুই ক্যাশ অন ডেলিভারি।</p>
+        </form>
       </Container>
     </div>
   );

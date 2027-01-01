@@ -39,8 +39,8 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     } catch {}
     const current = categories.find((c) => c.slug.toLowerCase() === category.toLowerCase());
     const title = current ? current.name : category.charAt(0).toUpperCase() + category.slice(1);
-    const seoTitle = `${title} Online in Bangladesh | NIVORA`;
-    const seoDescription = `Shop ${title} online in Bangladesh at NIVORA. Discover affordable products with fast nationwide delivery.`;
+    const seoTitle = `${title} Online in Bangladesh | নিত্যায়ন`;
+    const seoDescription = `Shop ${title} online in Bangladesh at নিত্যায়ন. Discover affordable products with fast nationwide delivery.`;
 
     return {
       title: { absolute: seoTitle },
@@ -53,7 +53,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
         url: canonicalUrl,
         title: seoTitle,
         description: seoDescription,
-        siteName: "NIVORA",
+        siteName: "নিত্যায়ন",
       },
       twitter: {
         card: "summary_large_image",
@@ -63,9 +63,9 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     };
   }
 
-  const seoTitle = "Shop Online in Bangladesh | Electronics, Gadgets & More | NIVORA";
+  const seoTitle = "Shop Online in Bangladesh | Electronics, Gadgets & More | নিত্যায়ন";
   const seoDescription =
-    "Browse and shop electronics, gadgets, accessories and everyday essentials online in Bangladesh at NIVORA with fast nationwide delivery.";
+    "Browse and shop electronics, gadgets, accessories and everyday essentials online in Bangladesh at নিত্যায়ন with fast nationwide delivery.";
 
   return {
     title: { absolute: seoTitle },
@@ -78,7 +78,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
       url: canonicalUrl,
       title: seoTitle,
       description: seoDescription,
-      siteName: "NIVORA",
+      siteName: "নিত্যায়ন",
     },
     twitter: {
       card: "summary_large_image",

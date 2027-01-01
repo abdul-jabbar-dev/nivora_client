@@ -20,6 +20,7 @@ import {
   Folder,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BRAND, telUrl } from "@/lib/brand";
 import { Container } from "@/components/ui/Container";
 import { useCartStore } from "@/store/useCartStore";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -240,32 +241,13 @@ export function Navbar({
             <Link 
               href="/" 
               className="flex items-center text-foreground hover:opacity-90 transition-opacity"
-              aria-label="NIVORA Home"
+              aria-label={BRAND.name}
             >
-              <svg 
-                width="140" 
-                height="36" 
-                viewBox="0 0 140 36" 
-                fill="none" 
-                xmlns="http://www.w3.org/2000/svg"
-                role="img"
-                aria-label="NIVORA Logo"
-              >
-                <title>NIVORA</title>
-                <rect x="1.5" y="1.5" width="132" height="33" stroke="currentColor" strokeWidth="2" />
-                <text
-                  x="50%"
-                  y="54%"
-                  dominantBaseline="middle"
-                  textAnchor="middle"
-                  fill="currentColor"
-                  className="font-sans font-medium"
-                  style={{ letterSpacing: "0.25em", fontSize: "18px" }}
-                >
-                  NIVORΛ
-                </text>
-              </svg>
-              <span className="sr-only">NIVORA - Home</span>
+              <Image src="/logo.jpg" alt="" width={44} height={44} className="rounded-full border border-border" priority />
+              <span className="ml-2 flex flex-col leading-tight">
+                <span className="text-lg font-bold text-primary">{BRAND.name}</span>
+                <span className="hidden sm:block text-[11px] text-muted-foreground">{BRAND.tagline}</span>
+              </span>
             </Link>
 
             <nav className="hidden lg:flex items-center gap-6">
@@ -605,6 +587,9 @@ export function Navbar({
             </div>
 
             {/* Watchlist */}
+            <a href={telUrl} aria-label="কল করুন" className="flex items-center gap-1.5 rounded-full bg-primary px-2.5 sm:px-3 py-2 text-xs font-semibold text-primary-foreground whitespace-nowrap">
+              📞<span className="hidden sm:inline">কল করুন</span>
+            </a>
             <Link
               href="/watchlist"
               className="p-2 text-foreground/80 hover:text-foreground hover:bg-muted/50 rounded-full transition-colors relative"

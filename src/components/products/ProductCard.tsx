@@ -103,7 +103,7 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
               className="w-full h-9 bg-background/95 text-foreground backdrop-blur hover:bg-foreground hover:text-background rounded-full transition-colors text-xs font-medium shadow-md"
             >
               <ShoppingBag className="h-3.5 w-3.5 mr-1.5" />
-              Add to Cart
+              কার্টে যোগ করুন
             </Button>
           )}
         </div>
@@ -139,7 +139,7 @@ export function ProductCard({ product, className, hideDiscountInfo = false }: Pr
               title="Add to cart"
             >
               <ShoppingBag className="w-3 h-3" />
-              <span>Add</span>
+              <span>কার্টে</span>
             </Button>
           )}
         </div>

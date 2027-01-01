@@ -1,7 +1,7 @@
 import { ENV } from "./env";
 
 /**
- * Returns the canonical base URL for NIVORA.
+ * Returns the canonical base URL for নিত্যায়ন.
  * Production domain: https://nivora.abduljabbartech.me
  * Guarantees no localhost or development URLs appear in production SEO metadata,
  * canonical links, sitemaps, or structured data.

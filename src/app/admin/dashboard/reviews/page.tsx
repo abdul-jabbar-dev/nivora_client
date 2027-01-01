@@ -216,7 +216,7 @@ export default function AdminReviewsPage() {
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-2 text-primary font-semibold text-xs">
                           <MessageSquareReply className="w-3.5 h-3.5" />
-                          Reply from NIVORA Support
+                          Reply from নিত্যায়ন Support
                         </div>
                         <Button
                           variant="ghost"

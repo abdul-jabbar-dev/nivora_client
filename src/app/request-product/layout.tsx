@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Request a Product | NIVORA",
+  title: "Request a Product | নিত্যায়ন",
   description:
-    "Looking for a specific product not yet in our store? Submit a request to NIVORA and we will source it for you.",
+    "Looking for a specific product not yet in our store? Submit a request to নিত্যায়ন and we will source it for you.",
   alternates: {
     canonical: "/request-product",
   },

@@ -31,28 +31,28 @@ function getCategorySeo(slug: string, name: string) {
   const lower = slug.toLowerCase();
   if (lower === "electronics") {
     return {
-      title: "Electronics Online in Bangladesh | NIVORA",
+      title: "Electronics Online in Bangladesh | নিত্যায়ন",
       description:
-        "Shop electronics online in Bangladesh at NIVORA. Discover useful and affordable electronics with fast nationwide delivery and trusted service.",
+        "Shop electronics online in Bangladesh at নিত্যায়ন. Discover useful and affordable electronics with fast nationwide delivery and trusted service.",
     };
   }
   if (lower === "gadgets") {
     return {
-      title: "Gadgets Online in Bangladesh | NIVORA",
+      title: "Gadgets Online in Bangladesh | নিত্যায়ন",
       description:
-        "Discover unique and useful gadgets online in Bangladesh at NIVORA. Shop affordable gadgets with fast nationwide delivery and trusted service.",
+        "Discover unique and useful gadgets online in Bangladesh at নিত্যায়ন. Shop affordable gadgets with fast nationwide delivery and trusted service.",
     };
   }
   if (lower === "accessories") {
     return {
-      title: "Accessories Online in Bangladesh | NIVORA",
+      title: "Accessories Online in Bangladesh | নিত্যায়ন",
       description:
-        "Shop accessories online in Bangladesh at NIVORA. Find useful, affordable and unique accessories with fast nationwide delivery.",
+        "Shop accessories online in Bangladesh at নিত্যায়ন. Find useful, affordable and unique accessories with fast nationwide delivery.",
     };
   }
   return {
-    title: `${name} Online in Bangladesh | NIVORA`,
-    description: `Shop ${name} online in Bangladesh at NIVORA. Discover affordable products with fast nationwide delivery and trusted service.`,
+    title: `${name} Online in Bangladesh | নিত্যায়ন`,
+    description: `Shop ${name} online in Bangladesh at নিত্যায়ন. Discover affordable products with fast nationwide delivery and trusted service.`,
   };
 }
 
@@ -89,7 +89,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: canonicalUrl,
       title: seo.title,
       description: seo.description,
-      siteName: "NIVORA",
+      siteName: "নিত্যায়ন",
       images,
     },
     twitter: {

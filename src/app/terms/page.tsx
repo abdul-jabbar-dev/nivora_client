@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | NIVORA",
+  title: "Terms of Service | নিত্যায়ন",
   description:
-    "Read the Terms of Service for using NIVORA and purchasing from our online store in Bangladesh.",
+    "Read the Terms of Service for using নিত্যায়ন and purchasing from our online store in Bangladesh.",
   alternates: {
     canonical: "/terms",
   },
@@ -20,8 +20,8 @@ export default function TermsPage() {
           <div className="prose prose-neutral dark:prose-invert max-w-none space-y-6 text-muted-foreground">
             <h2 className="text-2xl font-semibold text-foreground">1. Overview</h2>
             <p>
-              This website is operated by NIVORA. Throughout the site, the terms “we”, “us” and “our” refer to NIVORA. 
-              NIVORA offers this website, including all information, tools and services available from this site to you, 
+              This website is operated by নিত্যায়ন. Throughout the site, the terms “we”, “us” and “our” refer to নিত্যায়ন. 
+              নিত্যায়ন offers this website, including all information, tools and services available from this site to you, 
               the user, conditioned upon your acceptance of all terms, conditions, policies and notices stated here.
             </p>
 
@@ -52,7 +52,7 @@ export default function TermsPage() {
 
             <h2 className="text-2xl font-semibold text-foreground mt-8">5. Contact Information</h2>
             <p>
-              Questions about the Terms of Service should be sent to us at support@nivora.com.
+              Questions about the Terms of Service should be sent to us at +8801723502740.
             </p>
           </div>
         </div>

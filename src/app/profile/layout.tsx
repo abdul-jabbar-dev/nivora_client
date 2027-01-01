@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "My Profile | NIVORA",
+  title: "My Profile | নিত্যায়ন",
   robots: {
     index: false,
     follow: false,

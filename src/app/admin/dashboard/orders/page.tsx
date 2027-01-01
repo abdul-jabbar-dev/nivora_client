@@ -1,5 +1,6 @@
 "use client";
 
+import { buyerName } from "@/lib/buyer";
 import React, { useEffect, useState } from "react";
 import { getAllAdminOrders, deleteAdminOrder } from "@/services/adminOrderService";
 import { Loader2, Trash2 } from "lucide-react";
@@ -112,8 +113,8 @@ export default function AdminOrdersPage() {
                       {order.id.slice(0, 8).toUpperCase()}...
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-medium text-foreground">{order.user.firstName} {order.user.lastName}</div>
-                      <div className="text-xs text-muted-foreground">{order.user.email}</div>
+                      <div className="font-medium text-foreground">{buyerName(order)}</div>
+                      <div className="text-xs text-muted-foreground">{order.user?.email || order.phoneNumber}</div>
                     </td>
                     <td className="px-6 py-4 text-muted-foreground">
                       {new Date(order.createdAt).toLocaleDateString()}

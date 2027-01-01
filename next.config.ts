@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
         hostname: "images.unsplash.com",
       },
       {
+        // Product photos brought over from the old shop page.
+        protocol: "https",
+        hostname: "blogger.googleusercontent.com",
+      },
+      {
         protocol: "http",
         hostname: "localhost",
       },

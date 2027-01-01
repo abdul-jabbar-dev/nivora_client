@@ -311,7 +311,7 @@ export function CustomerReviews({
                     <div className="mt-3 bg-muted/40 p-4 rounded-xl border border-border/60">
                       <div className="flex items-center gap-2 mb-1.5 text-primary font-semibold text-xs">
                         <MessageSquareReply className="w-3.5 h-3.5" />
-                        Reply from NIVORA Support
+                        Reply from নিত্যায়ন Support
                       </div>
                       <p className="text-xs text-foreground/80 leading-relaxed whitespace-pre-line">
                         {review.adminReply}

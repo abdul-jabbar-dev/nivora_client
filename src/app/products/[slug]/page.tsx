@@ -34,8 +34,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const siteUrl = getSiteUrl();
   const canonicalUrl = `${siteUrl}/products/${product.slug}`;
-  const seoTitle = `${product.name} | Buy Online in Bangladesh | NIVORA`;
-  const seoDescription = `Buy ${product.name} online in Bangladesh from NIVORA. Check price, features and availability with fast nationwide delivery and trusted service.`;
+  const seoTitle = `${product.name} | Buy Online in Bangladesh | নিত্যায়ন`;
+  const seoDescription = `Buy ${product.name} online in Bangladesh from নিত্যায়ন. Check price, features and availability with fast nationwide delivery and trusted service.`;
   const keywords = [
     `${product.name} Bangladesh`,
     `buy ${product.name} Bangladesh`,
@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: canonicalUrl,
       title: seoTitle,
       description: seoDescription,
-      siteName: "NIVORA",
+      siteName: "নিত্যায়ন",
       images,
     },
     twitter: {
@@ -118,10 +118,10 @@ export default async function ProductPage({ params }: PageProps) {
     "@id": `${siteUrl}/products/${product.slug}#product`,
     name: product.name,
     image: product.imageUrl ? [product.imageUrl] : [],
-    description: product.description || `Buy ${product.name} online in Bangladesh from NIVORA.`,
+    description: product.description || `Buy ${product.name} online in Bangladesh from নিত্যায়ন.`,
     brand: {
       "@type": "Brand",
-      name: product.brand || "NIVORA",
+      name: product.brand || "নিত্যায়ন",
     },
     offers: {
       "@type": "Offer",

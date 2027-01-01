@@ -9,22 +9,36 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   
+  --color-ring: var(--primary);
+  --color-paper: var(--paper);
+  --color-glow: var(--glow);
+  --color-glow-soft: var(--glow-soft);
+  --color-coral: var(--coral);
+  --color-blackout: var(--blackout);
+
   --font-sans: var(--font-sans);
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #0a0a0a;
-  
-  --primary: #000000;
-  --primary-foreground: #ffffff;
-  
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  
-  --border: #e4e4e7;
-  
-  --radius: 0.5rem;
+  /* নিত্যায়ন: cream paper, leaf green ink, lamp-light amber */
+  --background: #faf3e7;
+  --foreground: #1b2a20;
+
+  --primary: #2c4c38;
+  --primary-foreground: #faf3e7;
+
+  --muted: #f1e9da;
+  --muted-foreground: #5c6b60;
+
+  --border: #e2dac8;
+
+  --paper: #fffdf8;
+  --glow: #f6a833;
+  --glow-soft: #ffd48a;
+  --coral: #e1603d;
+  --blackout: #0b120e;
+
+  --radius: 0.75rem;
 }
 
 @layer base {

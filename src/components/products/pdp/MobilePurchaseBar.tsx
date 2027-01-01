@@ -44,7 +44,7 @@ export function MobilePurchaseBar({ product }: MobilePurchaseBarProps) {
           size="lg" 
           className="flex-1 h-12 shadow-md"
         >
-          Add to Cart
+          কার্টে যোগ করুন
         </Button>
       </div>
     </div>

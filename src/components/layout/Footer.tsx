@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import { BRAND, telUrl, whatsappUrl } from "@/lib/brand";
 import { Container } from "@/components/ui/Container";
 import { Camera, Share2, MessageCircle } from "lucide-react";
 
@@ -33,11 +35,16 @@ export function Footer({ siteSettings = null }: { siteSettings?: any }) {
       <Container>
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-x-4 gap-y-8 md:gap-12 mb-8 md:mb-16">
           <div className="col-span-2 lg:col-span-2">
-            <Link href="/" aria-label="NIVORA Home" className="text-2xl font-bold tracking-tight mb-2 md:mb-4 inline-block">
-              NIVORA
+            <Link href="/" className="mb-3 inline-flex items-center gap-3">
+              <Image src="/logo.jpg" alt="" width={56} height={56} className="rounded-full border border-border" />
+              <span className="text-2xl font-bold text-primary">{BRAND.name}</span>
             </Link>
-            <p className="text-muted-foreground mb-4 md:mb-6 max-w-sm hidden sm:block">
-              Better Things, Better Everyday.
+            <p className="text-muted-foreground mb-3 max-w-sm">{BRAND.tagline} 🌿</p>
+            <p className="text-sm mb-4 max-w-sm">
+              📞 কল/হোয়াটসঅ্যাপ: <a href={telUrl} className="font-semibold underline">{BRAND.phone}</a>
+              {" • "}
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="underline">WhatsApp</a>
+              <br />💬 Messenger-এও অর্ডার করতে পারেন
             </p>
             {(siteSettings?.instagramUrl || siteSettings?.facebookUrl) && (
               <div className="flex gap-4">
@@ -86,7 +93,7 @@ export function Footer({ siteSettings = null }: { siteSettings?: any }) {
         </div>
         
         <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} NIVORA. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {BRAND.name}। সর্বস্বত্ব সংরক্ষিত।</p>
           <div className="flex gap-4 mt-4 md:mt-0">
            
           </div>
